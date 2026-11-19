@@ -303,3 +303,4 @@ proposed → active → superseded
 | [0332](0332-live-markdown-note-links-mirror-the-rust-parser.md) | Live Markdown note links use a TypeScript mirror of the Rust parser in the idle metadata worker | active |
 | [0335](0335-mcp-vault-lifecycle-allowed-roots-and-public-remotes.md) | MCP vault lifecycle is limited to user-allowed roots and public https/ssh remotes | active |
 | [0336](0336-mcp-websocket-bridges-require-a-per-launch-token.md) | The local MCP WebSocket bridges require a per-launch token | active |
+| [0337](0337-claude-power-user-inherits-user-mcp-servers.md) | Claude Code Power User inherits the user's MCP servers (complements [0103](0103-adapter-specific-ai-permission-semantics.md)) | proposed |
