@@ -43,6 +43,7 @@ interface SidebarProps {
   views?: ViewFile[]
   onCreateView?: () => void
   onEditView?: (filename: string, rootPath?: string) => void
+  onEditViewAsYaml?: (filename: string, rootPath?: string) => void
   onDeleteView?: (filename: string, rootPath?: string) => void
   onUpdateViewDefinition?: (filename: string, patch: Partial<ViewDefinition>, rootPath?: string) => void
   onReorderViews?: (orderedFilenames: string[]) => void
@@ -82,6 +83,7 @@ interface SidebarNavigationProps
   | 'views'
   | 'onCreateView'
   | 'onEditView'
+  | 'onEditViewAsYaml'
   | 'onDeleteView'
   | 'onUpdateViewDefinition'
   | 'onReorderViews'
@@ -139,6 +141,7 @@ type SidebarViewsNavigationProps = Pick<
   | 'onSelect'
   | 'onCreateView'
   | 'onEditView'
+  | 'onEditViewAsYaml'
   | 'onDeleteView'
   | 'onUpdateViewDefinition'
   | 'onReorderViews'
@@ -236,6 +239,7 @@ function SidebarViewsNavigation(options: SidebarViewsNavigationProps) {
     onSelect,
     onCreateView,
     onEditView,
+    onEditViewAsYaml,
     onDeleteView,
     onUpdateViewDefinition,
     onReorderViews,
@@ -266,6 +270,7 @@ function SidebarViewsNavigation(options: SidebarViewsNavigationProps) {
       onToggle={() => toggleGroup('views')}
       onCreateView={onCreateView}
       onEditView={onEditView}
+      onEditViewAsYaml={onEditViewAsYaml}
       onDeleteView={onDeleteView}
       onUpdateViewDefinition={onUpdateViewDefinition}
       onReorderViews={onReorderViews}
@@ -425,6 +430,7 @@ function SidebarViewAndTypeNavigation(props: SidebarNavigationProps) {
           onSelect={props.onSelect}
           onCreateView={props.onCreateView}
           onEditView={props.onEditView}
+          onEditViewAsYaml={props.onEditViewAsYaml}
           onDeleteView={props.onDeleteView}
           onUpdateViewDefinition={props.onUpdateViewDefinition}
           onReorderViews={props.onReorderViews}
@@ -619,6 +625,7 @@ function SidebarRuntimeNavigation({
       views={props.views}
       onCreateView={props.onCreateView}
       onEditView={props.onEditView}
+      onEditViewAsYaml={props.onEditViewAsYaml}
       onDeleteView={props.onDeleteView}
       onUpdateViewDefinition={props.onUpdateViewDefinition}
       onReorderViews={props.onReorderViews}

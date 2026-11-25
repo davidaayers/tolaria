@@ -591,6 +591,7 @@
   "sidebar.group.folders": "FOLDERS",
   "sidebar.action.createView": "Create view",
   "sidebar.action.editView": "Edit view",
+  "sidebar.action.editViewAsYaml": "Edit as YAML",
   "sidebar.action.renameView": "Rename view…",
   "sidebar.action.deleteView": "Delete view",
   "sidebar.action.reorderView": "Reorder view",

@@ -43,6 +43,7 @@ export function ViewsSection(options: {
   onToggle: () => void
   onCreateView?: () => void
   onEditView?: (filename: string, rootPath?: string) => void
+  onEditViewAsYaml?: (filename: string, rootPath?: string) => void
   onDeleteView?: (filename: string, rootPath?: string) => void
   onUpdateViewDefinition?: (filename: string, patch: Partial<ViewDefinition>, rootPath?: string) => void
   onReorderViews?: (orderedFilenames: string[]) => void
@@ -58,6 +59,7 @@ export function ViewsSection(options: {
     onToggle,
     onCreateView,
     onEditView,
+    onEditViewAsYaml,
     onDeleteView,
     onUpdateViewDefinition,
     onReorderViews,
@@ -79,6 +81,7 @@ export function ViewsSection(options: {
       isActive={isSelectionActive(selection, viewSelectionForView(view))}
       onSelect={() => onSelect(viewSelectionForView(view))}
       onEditView={onEditView}
+      onEditViewAsYaml={onEditViewAsYaml}
       onDeleteView={onDeleteView}
       onUpdateViewDefinition={onUpdateViewDefinition}
       entries={entries}
@@ -118,6 +121,7 @@ export function ViewsSection(options: {
                     selection={selection}
                     onSelect={onSelect}
                     onEditView={onEditView}
+                    onEditViewAsYaml={onEditViewAsYaml}
                     onDeleteView={onDeleteView}
                     onUpdateViewDefinition={onUpdateViewDefinition}
                     entries={entries}
@@ -140,12 +144,13 @@ function SortableViewItem(options: {
   selection: SidebarSelection
   onSelect: (selection: SidebarSelection) => void
   onEditView?: (filename: string, rootPath?: string) => void
+  onEditViewAsYaml?: (filename: string, rootPath?: string) => void
   onDeleteView?: (filename: string, rootPath?: string) => void
   onUpdateViewDefinition?: (filename: string, patch: Partial<ViewDefinition>, rootPath?: string) => void
   entries: VaultEntry[]
   locale?: AppLocale
 }) {
-  const { view, selection, onSelect, onEditView, onDeleteView, onUpdateViewDefinition, entries, locale } = options
+  const { view, selection, onSelect, onEditView, onEditViewAsYaml, onDeleteView, onUpdateViewDefinition, entries, locale } = options
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: view.filename })
 
   return (
@@ -163,6 +168,7 @@ function SortableViewItem(options: {
         isActive={isSelectionActive(selection, viewSelectionForView(view))}
         onSelect={() => onSelect(viewSelectionForView(view))}
         onEditView={onEditView}
+        onEditViewAsYaml={onEditViewAsYaml}
         onDeleteView={onDeleteView}
         onUpdateViewDefinition={onUpdateViewDefinition}
         dragHandleProps={listeners}

@@ -19,6 +19,7 @@ interface EditingViewState {
 interface AppViewNoteActions {
   createTypeEntrySilent: (name: string) => Promise<VaultEntry>
   handleCreateType: (name: string) => Promise<boolean>
+  handleSelectNote: (entry: VaultEntry) => Promise<void>
   handleUpdateFrontmatter: (path: string, key: string, value: string) => Promise<unknown>
 }
 
@@ -62,7 +63,7 @@ type SavedViewActionParams = Pick<
 
 type ViewMutationActionParams = Pick<
   UseAppViewActionsParams,
-  'handleSetSelection' | 'onOpenEditView' | 'resolvedPath' | 'selection' | 'setToastMessage' | 'vault'
+  'handleSetSelection' | 'notes' | 'onOpenEditView' | 'resolvedPath' | 'selection' | 'setToastMessage' | 'vault' | 'visibleEntries'
 >
 
 interface CreateMissingTypeContext extends TypeCreationActionParams {
@@ -93,6 +94,12 @@ interface DeleteViewContext extends Pick<
 
 function viewsForVault(views: ViewFile[], vaultPath: string): ViewFile[] {
   return views.filter((view) => !view.rootPath || view.rootPath === vaultPath)
+}
+
+/** The `.yml` file entry behind a saved View, so it can open in the raw editor. */
+export function findViewFileEntry(entries: VaultEntry[], vaultPath: string, filename: string): VaultEntry | null {
+  const path = `${vaultPath.replace(/\/+$/u, '')}/views/${filename}`
+  return entries.find((entry) => entry.path === path) ?? null
 }
 
 function viewSelection(filename: string, rootPath?: string): SidebarSelection {
@@ -312,7 +319,7 @@ function useSavedViewActions(params: SavedViewActionParams) {
 }
 
 function useViewMutationActions(params: ViewMutationActionParams) {
-  const { handleSetSelection, onOpenEditView, resolvedPath, selection, setToastMessage, vault } = params
+  const { handleSetSelection, notes, onOpenEditView, resolvedPath, selection, setToastMessage, vault, visibleEntries } = params
 
   const handleUpdateViewDefinition = useCallback(async (filename: string, patch: Partial<ViewDefinition>, rootPath?: string) => {
     await updateExistingViewDefinition({ filename, patch, resolvedPath, rootPath, vault })
@@ -334,6 +341,15 @@ function useViewMutationActions(params: ViewMutationActionParams) {
     if (view) onOpenEditView(filename, view.definition, view.rootPath)
   }, [onOpenEditView, vault.views])
 
+  const handleEditViewAsYaml = useCallback((filename: string, rootPath?: string) => {
+    const entry = findViewFileEntry(visibleEntries, rootPath ?? resolvedPath, filename)
+    if (!entry) {
+      setToastMessage(`Could not find ${filename} in the vault`)
+      return
+    }
+    void notes.handleSelectNote(entry)
+  }, [notes, resolvedPath, setToastMessage, visibleEntries])
+
   const handleDeleteView = useCallback(async (filename: string, rootPath?: string) => {
     await deleteExistingView({ filename, handleSetSelection, resolvedPath, rootPath, selection, setToastMessage, vault })
   }, [handleSetSelection, resolvedPath, selection, setToastMessage, vault])
@@ -341,6 +357,7 @@ function useViewMutationActions(params: ViewMutationActionParams) {
   return {
     handleDeleteView,
     handleEditView,
+    handleEditViewAsYaml,
     handleSidebarUpdateViewDefinition,
     handleUpdateViewDefinition,
   }

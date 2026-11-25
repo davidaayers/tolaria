@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ComponentProps } from 'react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Sidebar } from './Sidebar'
 import type { SidebarSelection, VaultEntry } from '../types'
 
@@ -69,6 +69,24 @@ afterEach(() => {
 })
 
 describe('Sidebar View row actions', () => {
+  it('opens the View file as YAML from the context menu', () => {
+    const onEditViewAsYaml = vi.fn()
+    renderSidebar({ onEditViewAsYaml })
+    openViewContextMenu()
+
+    fireEvent.click(screen.getByText('Edit as YAML'))
+
+    expect(onEditViewAsYaml).toHaveBeenCalledWith('active-projects.yml')
+    expect(screen.queryByTestId('sidebar-view-context-menu')).not.toBeInTheDocument()
+  })
+
+  it('hides Edit as YAML when no handler is provided', () => {
+    renderSidebar()
+    openViewContextMenu()
+
+    expect(screen.queryByText('Edit as YAML')).not.toBeInTheDocument()
+  })
+
   it('sizes the View context menu to visible actions instead of filling the viewport', () => {
     renderSidebar()
     openViewContextMenu()

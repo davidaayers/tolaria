@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from 'react'
-import { Palette, PencilSimple, Trash } from '@phosphor-icons/react'
+import { FileCode, Palette, PencilSimple, Trash } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { ViewDefinition, ViewFile } from '../../types'
@@ -88,14 +88,16 @@ export function ViewContextMenu(options: {
   canCustomize: boolean
   canDelete: boolean
   canEdit: boolean
+  canEditYaml: boolean
   locale: AppLocale
   innerRef: RefObject<HTMLDivElement | null>
   onCustomize: () => void
   onDelete: () => void
   onEdit: () => void
+  onEditYaml: () => void
 }) {
-  const { pos, canCustomize, canDelete, canEdit, locale, innerRef, onCustomize, onDelete, onEdit } = options
-  if (!pos || (!canEdit && !canCustomize && !canDelete)) return null
+  const { pos, canCustomize, canDelete, canEdit, canEditYaml, locale, innerRef, onCustomize, onDelete, onEdit, onEditYaml } = options
+  if (!pos || (!canEdit && !canEditYaml && !canCustomize && !canDelete)) return null
 
   return (
     <div
@@ -108,6 +110,12 @@ export function ViewContextMenu(options: {
         <ViewMenuButton onClick={onEdit}>
           <PencilSimple size={14} />
           {translate(locale, 'sidebar.action.editView')}
+        </ViewMenuButton>
+      )}
+      {canEditYaml && (
+        <ViewMenuButton onClick={onEditYaml}>
+          <FileCode size={14} />
+          {translate(locale, 'sidebar.action.editViewAsYaml')}
         </ViewMenuButton>
       )}
       {canCustomize && (

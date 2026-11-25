@@ -16,6 +16,7 @@ interface SidebarViewItemInteractionInput {
   view: ViewFile
   onSelect: () => void
   onEditView?: (filename: string, rootPath?: string) => void
+  onEditViewAsYaml?: (filename: string, rootPath?: string) => void
   onDeleteView?: (filename: string, rootPath?: string) => void
   onUpdateViewDefinition?: ViewDefinitionPatchHandler
 }
@@ -121,6 +122,7 @@ function useViewMenuActions(
   const {
     view,
     onEditView,
+    onEditViewAsYaml,
     onDeleteView,
     onUpdateViewDefinition,
     closeContextMenu,
@@ -130,7 +132,7 @@ function useViewMenuActions(
     rowRef,
     setCustomizePos,
   } = options
-  const hasMenuActions = !!(onEditView || onDeleteView || onUpdateViewDefinition)
+  const hasMenuActions = !!(onEditView || onEditViewAsYaml || onDeleteView || onUpdateViewDefinition)
 
   const handleContextMenu = useCallback(
     (event: MouseEvent) => {
@@ -151,6 +153,11 @@ function useViewMenuActions(
     runViewFilenameAction(view, onEditView)
   }, [closeContextMenu, onEditView, view])
 
+  const handleEditYaml = useCallback(() => {
+    closeContextMenu()
+    runViewFilenameAction(view, onEditViewAsYaml)
+  }, [closeContextMenu, onEditViewAsYaml, view])
+
   const handleDelete = useCallback(() => {
     closeContextMenu()
     runViewFilenameAction(view, onDeleteView)
@@ -166,6 +173,7 @@ function useViewMenuActions(
     handleCustomize,
     handleDelete,
     handleEdit,
+    handleEditYaml,
     openKeyboardContextMenu,
   }
 }
@@ -245,6 +253,7 @@ export function useSidebarViewItemInteractions(input: SidebarViewItemInteraction
     handleCustomize: menu.handleCustomize,
     handleDelete: menu.handleDelete,
     handleEdit: menu.handleEdit,
+    handleEditYaml: menu.handleEditYaml,
     handleRenameSubmit: rename.handleRenameSubmit,
     handleRowKeyDown,
     isRenaming: state.isRenaming,

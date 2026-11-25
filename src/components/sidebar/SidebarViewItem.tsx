@@ -20,6 +20,7 @@ interface SidebarViewItemProps {
   isActive: boolean
   onSelect: () => void
   onEditView?: (filename: string, rootPath?: string) => void
+  onEditViewAsYaml?: (filename: string, rootPath?: string) => void
   onDeleteView?: (filename: string, rootPath?: string) => void
   onUpdateViewDefinition?: (filename: string, patch: Partial<ViewDefinition>, rootPath?: string) => void
   dragHandleProps?: ButtonHTMLAttributes<HTMLButtonElement>
@@ -50,6 +51,7 @@ interface SidebarViewMenusProps {
   view: ViewFile
   locale: AppLocale
   onEditView?: SidebarViewItemProps['onEditView']
+  onEditViewAsYaml?: SidebarViewItemProps['onEditViewAsYaml']
   onDeleteView?: SidebarViewItemProps['onDeleteView']
   onUpdateViewDefinition?: SidebarViewItemProps['onUpdateViewDefinition']
   contextMenuPos: SidebarViewInteractions['contextMenuPos']
@@ -60,6 +62,7 @@ interface SidebarViewMenusProps {
   handleCustomize: SidebarViewInteractions['handleCustomize']
   handleDelete: SidebarViewInteractions['handleDelete']
   handleEdit: SidebarViewInteractions['handleEdit']
+  handleEditYaml: SidebarViewInteractions['handleEditYaml']
 }
 
 function resolveViewAccent(color: string | null): ViewAccent | null {
@@ -140,7 +143,7 @@ function SidebarViewRowAsHtml(options: SidebarViewRowProps) {
 }
 
 function SidebarViewMenus(options: SidebarViewMenusProps) {
-  const { view, locale, onEditView, onDeleteView, onUpdateViewDefinition, contextMenuPos, contextMenuRef, customizePos, customizeRef, closeCustomize, handleCustomize, handleDelete, handleEdit } = options
+  const { view, locale, onEditView, onEditViewAsYaml, onDeleteView, onUpdateViewDefinition, contextMenuPos, contextMenuRef, customizePos, customizeRef, closeCustomize, handleCustomize, handleDelete, handleEdit, handleEditYaml } = options
   return (
     <>
       <ViewContextMenu
@@ -148,11 +151,13 @@ function SidebarViewMenus(options: SidebarViewMenusProps) {
         canCustomize={!!onUpdateViewDefinition}
         canDelete={!!onDeleteView}
         canEdit={!!onEditView}
+        canEditYaml={!!onEditViewAsYaml}
         innerRef={contextMenuRef}
         locale={locale}
         onCustomize={handleCustomize}
         onDelete={handleDelete}
         onEdit={handleEdit}
+        onEditYaml={handleEditYaml}
       />
       <ViewCustomizePanel
         pos={customizePos}
@@ -172,6 +177,7 @@ export function SidebarViewItem(options: SidebarViewItemProps) {
     isActive,
     onSelect,
     onEditView,
+    onEditViewAsYaml,
     onDeleteView,
     onUpdateViewDefinition,
     dragHandleProps,
@@ -184,6 +190,7 @@ export function SidebarViewItem(options: SidebarViewItemProps) {
     view,
     onSelect,
     onEditView,
+    onEditViewAsYaml,
     onDeleteView,
     onUpdateViewDefinition,
   })
@@ -197,6 +204,7 @@ export function SidebarViewItem(options: SidebarViewItemProps) {
     handleCustomize,
     handleDelete,
     handleEdit,
+    handleEditYaml,
     handleRenameSubmit,
     handleRowKeyDown,
     isRenaming,
@@ -208,7 +216,7 @@ export function SidebarViewItem(options: SidebarViewItemProps) {
   return (
     <div className="relative">
       <SidebarViewRowAsHtml {...{ view, isActive, onSelect, dragHandleProps, count, locale, accent, rowRef, isRenaming, setIsRenaming, handleRenameSubmit, handleContextMenu, startRename, handleRowKeyDown }} />
-      <SidebarViewMenus {...{ view, locale, onEditView, onDeleteView, onUpdateViewDefinition, contextMenuPos, contextMenuRef, customizePos, customizeRef, closeCustomize, handleCustomize, handleDelete, handleEdit }} />
+      <SidebarViewMenus {...{ view, locale, onEditView, onEditViewAsYaml, onDeleteView, onUpdateViewDefinition, contextMenuPos, contextMenuRef, customizePos, customizeRef, closeCustomize, handleCustomize, handleDelete, handleEdit, handleEditYaml }} />
     </div>
   )
 }
