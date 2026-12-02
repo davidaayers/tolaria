@@ -376,15 +376,28 @@ fn filter_visible_vault_entries(
 
 fn is_app_settings_file(entry: &VaultEntry) -> bool {
     let path = Path::new(&entry.path);
-    let Some(parent) = path.parent().and_then(Path::file_name).and_then(|name| name.to_str()) else {
+    let Some(parent) = path
+        .parent()
+        .and_then(Path::file_name)
+        .and_then(|name| name.to_str())
+    else {
         return false;
     };
     match parent {
         "views" => path.extension().and_then(|extension| extension.to_str()) == Some("yml"),
-        "layouts" => path.extension().and_then(|extension| extension.to_str()) == Some("yml")
-            && path.file_stem().and_then(|stem| stem.to_str()).is_some_and(|stem| {
-                base64::Engine::decode(&base64::engine::general_purpose::URL_SAFE_NO_PAD, stem).is_ok()
-            }),
+        "layouts" => {
+            path.extension().and_then(|extension| extension.to_str()) == Some("yml")
+                && path
+                    .file_stem()
+                    .and_then(|stem| stem.to_str())
+                    .is_some_and(|stem| {
+                        base64::Engine::decode(
+                            &base64::engine::general_purpose::URL_SAFE_NO_PAD,
+                            stem,
+                        )
+                        .is_ok()
+                    })
+        }
         _ => false,
     }
 }
