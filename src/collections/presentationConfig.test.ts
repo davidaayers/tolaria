@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ViewDefinition } from '../types'
-import { presentationFromViewDefinition } from './presentationConfig'
+import { calendarSettingsFrom, DEFAULT_CALENDAR_SETTINGS, hasCalendarSettings, presentationFromViewDefinition } from './presentationConfig'
 
 function view(presentation: unknown, extra: Partial<ViewDefinition> = {}): ViewDefinition {
   return { name: 'Tasks Board', icon: null, color: null, sort: 'modified:desc', filters: { all: [] }, presentation, ...extra }
@@ -66,5 +66,34 @@ describe('presentationFromViewDefinition', () => {
   it('ignores non-positive or non-integer numbers', () => {
     const result = presentationFromViewDefinition(view(kanban({ columns: [{ view: 'a.yml', show: 2.5, wipLimit: '3' }] })))
     expect(result).toMatchObject({ columns: [{ view: 'a.yml', show: null, wipLimit: null }] })
+  })
+})
+
+describe('calendar presentation', () => {
+  it('reads a calendar View with its date properties, view mode and card fields', () => {
+    const result = presentationFromViewDefinition(view({
+      type: 'calendar', dateProperty: 'due', endDateProperty: 'ends', view: 'week', showWeekends: false, showIcons: false, properties: ['status'],
+    }))
+    expect(result).toEqual({
+      type: 'calendar', dateProperty: 'due', endDateProperty: 'ends', view: 'week', showWeekends: false, showIcons: false, properties: ['status'],
+    })
+  })
+
+  it('falls back to the defaults for missing or unexpected calendar settings', () => {
+    expect(calendarSettingsFrom({})).toEqual(DEFAULT_CALENDAR_SETTINGS)
+    expect(calendarSettingsFrom({ dateProperty: '  ', view: 'decade', showWeekends: 'no' })).toEqual({
+      ...DEFAULT_CALENDAR_SETTINGS, showWeekends: true,
+    })
+  })
+
+  it('accepts every calendar zoom level', () => {
+    for (const mode of ['month', 'week', 'quarter', 'year'] as const) {
+      expect(calendarSettingsFrom({ view: mode }).view).toBe(mode)
+    }
+  })
+
+  it('detects calendar settings kept on a list that shows another layout', () => {
+    expect(hasCalendarSettings({ type: 'kanban', groupBy: 'status' })).toBe(false)
+    expect(hasCalendarSettings({ type: 'kanban', dateProperty: 'due' })).toBe(true)
   })
 })

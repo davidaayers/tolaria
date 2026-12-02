@@ -30,13 +30,19 @@ export interface ViewDefinition {
   listPropertiesDisplay?: string[]
   filters: FilterGroup
   presentation?: {
-    type: 'list' | 'kanban'
+    type: 'list' | 'kanban' | 'calendar'
     sort?: string | null
     groupBy?: string | null
     properties?: string[]
     columnOrder?: string[]
     /** Kanban columns driven by saved Views; shape validated by presentationFromViewDefinition. */
     columns?: unknown
+    /** Calendar settings; shape validated by presentationFromViewDefinition. */
+    dateProperty?: string | null
+    endDateProperty?: string | null
+    view?: 'month' | 'week' | 'quarter' | 'year'
+    showWeekends?: boolean
+    showIcons?: boolean
   }
 }
 
