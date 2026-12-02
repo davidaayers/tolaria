@@ -24,8 +24,8 @@ function makeView(definition: Partial<ViewDefinition> = {}): ViewFile {
 }
 
 describe('collectionFromSelection', () => {
-  it('registers List and Kanban through the shared layout contract', () => {
-    expect(getCollectionLayouts().map((layout) => layout.type)).toEqual(['list', 'kanban'])
+  it('registers List, Kanban and Calendar through the shared layout contract', () => {
+    expect(getCollectionLayouts().map((layout) => layout.type)).toEqual(['list', 'kanban', 'calendar'])
     expect(getCollectionLayout('kanban').requiredProperties({ groupBy: 'status' })).toEqual(['status'])
   })
 

@@ -1438,5 +1438,8 @@
   "calendar.clearEndDate": "Använd inte något slutdatum",
   "calendar.quarter": "Kvartal",
   "calendar.year": "År",
-  "calendar.showIcons": "Visa anteckningsikoner"
+  "calendar.showIcons": "Visa anteckningsikoner",
+  "command.view.showAsList": "Visa anteckningslistan som lista",
+  "command.view.showAsKanban": "Visa anteckningslistan som Kanban",
+  "command.view.showAsCalendar": "Visa anteckningslistan som kalender"
 }

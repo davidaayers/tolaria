@@ -151,6 +151,9 @@ type NullableCommandLocalizer = (command: CommandAction, t: Translate) => string
 
 const VIEW_STATE_LOCALIZERS: readonly [string, CommandLocalizer][] = [
   ['toggle-collection-layout', (_, t) => t('command.view.toggleNoteListLayout')],
+  ['show-collection-as-list', (_, t) => t('command.view.showAsList')],
+  ['show-collection-as-kanban', (_, t) => t('command.view.showAsKanban')],
+  ['show-collection-as-calendar', (_, t) => t('command.view.showAsCalendar')],
   ['zoom-in', (command, t) =>
     t('command.view.zoomIn', { zoom: parenthesizedSuffix(command.label)?.replace('%', '') ?? '' })],
   ['zoom-out', (command, t) =>

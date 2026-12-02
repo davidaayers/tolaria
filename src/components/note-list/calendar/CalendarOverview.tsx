@@ -1,14 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { type AppLocale, getLocaleDateLocale } from "../../../lib/i18n";
-import {
-	type DateDisplayFormat,
-	formatDateValueForDisplay,
-} from "../../../utils/dateDisplay";
+import type { DateDisplayFormat } from "../../../utils/dateDisplay";
 import {
 	addDays,
 	type DayKey,
 	dayKeyFromParts,
 	dayOfMonth,
+	formatDayForDisplay,
 	isWeekend,
 	weekdayLabels,
 	weekStartForLocale,
@@ -133,8 +131,9 @@ function MonthOverview({
 			>
 				{monthDays(year, monthNumber, daysInMonth, showWeekends).map((day) => {
 					const count = countByDay.get(day) ?? 0;
-					const formattedDay = formatDateValueForDisplay(
+					const formattedDay = formatDayForDisplay(
 						day,
+						locale,
 						dateDisplayFormat ?? "friendly",
 					);
 					const column = weekdayColumn(

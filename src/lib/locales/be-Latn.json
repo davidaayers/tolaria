@@ -1438,5 +1438,8 @@
   "calendar.clearEndDate": "Nie vykarystoŭvać datu zakančennia",
   "calendar.quarter": "Kvartal",
   "calendar.year": "Rok",
-  "calendar.showIcons": "Pakazvać znački natatak"
+  "calendar.showIcons": "Pakazvać znački natatak",
+  "command.view.showAsList": "Pakazvać spis natatak jak spis",
+  "command.view.showAsKanban": "Pakazvać spis natatak jak kanban",
+  "command.view.showAsCalendar": "Pakazvać spis natatak jak kaliandar"
 }

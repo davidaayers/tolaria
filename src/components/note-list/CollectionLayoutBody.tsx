@@ -1,11 +1,13 @@
 import type { MouseEvent, ReactNode } from 'react'
-import { COLLECTION_PRESENTATION_LIST } from '../../collections/collectionTypes'
+import { COLLECTION_PRESENTATION_KANBAN, COLLECTION_PRESENTATION_LIST } from '../../collections/collectionTypes'
 import { type CollectionLayoutRendererProps, getCollectionLayout } from '../../collections/layoutRegistry'
 import { type AppLocale, translate } from '../../lib/i18n'
 import type { ViewColumnMovePlan } from '../../collections/kanbanViewColumnMove'
 import type { VaultEntry, ViewFile } from '../../types'
 import { Button } from '@/components/ui/button'
+import { calendarBindings } from './calendar/calendarBindings'
 import { isWritableGroupKey } from './collectionLayoutConfig'
+import type { InitialNoteProperties } from './noteListCreate'
 import type { CollectionLayoutState } from './useCollectionLayout'
 
 /** Writes one frontmatter property; resolves once the write settled. */
@@ -26,6 +28,8 @@ interface CollectionLayoutBodyProps {
   boardView?: ViewFile | null
   onApplyMove?: (entry: VaultEntry, plan: ViewColumnMovePlan) => Promise<void>
   onCreateCard?: CollectionLayoutRendererProps['onCreateCard']
+  /** Creates a note in this list with these frontmatter properties, e.g. a calendar day. */
+  onCreate?: (properties: InitialNoteProperties) => void
 }
 
 function MissingGroupProperty({ property, locale, onUseList }: { property: string; locale: AppLocale; onUseList: () => void }) {
@@ -38,16 +42,25 @@ function MissingGroupProperty({ property, locale, onUseList }: { property: strin
 }
 
 export function CollectionLayoutBody(props: CollectionLayoutBodyProps) {
-  const { layout, listContent, locale, onOpen, onMove } = props
+  const { layout, locale } = props
   const renderer = getCollectionLayout(layout.layout)
-  const driveByViews = layout.columns.length > 0
-  const missingProperty = driveByViews ? undefined : renderer.requiredProperties({ groupBy: layout.groupBy })
-    .find((property) => !layout.groups.includes(property))
-  if (missingProperty) {
-    return <MissingGroupProperty property={missingProperty} locale={locale} onUseList={() => layout.changeLayout(COLLECTION_PRESENTATION_LIST)} />
-  }
-  return renderer.render({
+  const driveByViews = layout.layout === COLLECTION_PRESENTATION_KANBAN && layout.columns.length > 0
+  const missingProperty = driveByViews ? undefined : renderer.requiredProperties({
+    groupBy: layout.groupBy,
+    dateProperty: layout.dateProperty,
+    endDateProperty: layout.calendar.endDateProperty,
+  }).find((property) => !layout.groups.includes(property))
+  const rendered = rendererProps(props)
+  if (missingProperty === undefined) return renderer.render(rendered)
+  if (renderer.renderMissing) return renderer.renderMissing(rendered, missingProperty)
+  return <MissingGroupProperty property={missingProperty} locale={locale} onUseList={() => layout.changeLayout(COLLECTION_PRESENTATION_LIST)} />
+}
+
+function rendererProps(props: CollectionLayoutBodyProps): CollectionLayoutRendererProps {
+  const { layout, listContent, locale, onOpen, onMove } = props
+  return {
     listContent,
+    calendar: calendarBindings({ layout, write: onMove, create: props.onCreate }),
     entries: props.entries,
     allEntries: props.allEntries,
     groupBy: layout.groupBy,
@@ -71,5 +84,5 @@ export function CollectionLayoutBody(props: CollectionLayoutBodyProps) {
     onMove: (entry, value) => {
       if (isWritableGroupKey(layout.groupBy, layout.groups)) onMove(entry, layout.groupBy, value)
     },
-  })
+  }
 }

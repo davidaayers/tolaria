@@ -1461,5 +1461,8 @@
   "calendar.clearEndDate": "Don't use an end date",
   "calendar.quarter": "Quarter",
   "calendar.year": "Year",
-  "calendar.showIcons": "Show note icons"
+  "calendar.showIcons": "Show note icons",
+  "command.view.showAsList": "Show Note List as List",
+  "command.view.showAsKanban": "Show Note List as Kanban",
+  "command.view.showAsCalendar": "Show Note List as Calendar"
 }

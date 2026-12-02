@@ -1438,5 +1438,8 @@
   "calendar.clearEndDate": "Не использовать дату окончания",
   "calendar.quarter": "Квартал",
   "calendar.year": "Год",
-  "calendar.showIcons": "Показывать значки заметок"
+  "calendar.showIcons": "Показывать значки заметок",
+  "command.view.showAsList": "Показать список заметок в виде списка",
+  "command.view.showAsKanban": "Показывать список заметок в виде канбан-доски",
+  "command.view.showAsCalendar": "Показывать список заметок в виде календаря"
 }

@@ -1438,5 +1438,8 @@
   "calendar.clearEndDate": "終了日を使用しない",
   "calendar.quarter": "四半期",
   "calendar.year": "年",
-  "calendar.showIcons": "ノートアイコンを表示"
+  "calendar.showIcons": "ノートアイコンを表示",
+  "command.view.showAsList": "ノートリストをリストとして表示",
+  "command.view.showAsKanban": "ノートリストをカンバンとして表示",
+  "command.view.showAsCalendar": "ノートリストをカレンダーとして表示"
 }

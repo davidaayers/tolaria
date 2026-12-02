@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { collectionLayoutKey } from '../../collections/collectionLayoutKey'
+import { getCollectionLayouts } from '../../collections/layoutRegistry'
 import {
   type CalendarSettings,
   COLLECTION_PRESENTATION_CALENDAR,
@@ -8,6 +9,7 @@ import {
   COLLECTION_PRESENTATION_LIST,
   type CollectionPresentationType,
   type KanbanColumnConfig,
+  SET_COLLECTION_LAYOUT_EVENT,
 } from '../../collections/collectionTypes'
 import { trackEvent } from '../../lib/telemetry'
 import type { SidebarSelection, VaultEntry } from '../../types'
@@ -58,6 +60,11 @@ function isLayoutToggleShortcut(event: KeyboardEvent): boolean {
   return (event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'g'
 }
 
+function requestedLayout(event: Event): CollectionPresentationType | undefined {
+  if (!(event instanceof CustomEvent)) return undefined
+  return getCollectionLayouts().find((layout) => layout.type === event.detail)?.type
+}
+
 function useLayoutShortcut(enabled: boolean, layout: CollectionPresentationType, changeLayout: (next: CollectionPresentationType) => void) {
   useEffect(() => {
     if (!enabled) return
@@ -67,10 +74,16 @@ function useLayoutShortcut(enabled: boolean, layout: CollectionPresentationType,
       event.preventDefault()
       toggle()
     }
+    const onSetLayout = (event: Event) => {
+      const next = requestedLayout(event)
+      if (next) changeLayout(next)
+    }
     window.addEventListener('laputa:toggle-collection-layout', toggle)
+    window.addEventListener(SET_COLLECTION_LAYOUT_EVENT, onSetLayout)
     window.addEventListener('keydown', onKeyDown)
     return () => {
       window.removeEventListener('laputa:toggle-collection-layout', toggle)
+      window.removeEventListener(SET_COLLECTION_LAYOUT_EVENT, onSetLayout)
       window.removeEventListener('keydown', onKeyDown)
     }
   }, [changeLayout, enabled, layout])

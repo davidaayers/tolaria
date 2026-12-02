@@ -424,6 +424,7 @@ function LayoutHeaderControls({ layout, locale }: { layout: CollectionLayoutStat
       groups={layout.groups}
       locale={locale}
       triggerClassName={NOTE_LIST_ACTION_BUTTON_CLASSNAME}
+      calendar={{ settings: layout.calendar, dateProperty: layout.dateProperty, dateOptions: layout.dateOptions, onChange: layout.changeCalendar }}
       onLayoutChange={layout.changeLayout}
       onGroupByChange={layout.changeGroupBy}
       columnsFromViews={layout.columns.length > 0}
@@ -472,6 +473,7 @@ export function NoteListLayout({
           boardView={viewFor(contentProps) ?? null}
           onApplyMove={applyMove}
           onCreateCard={createCard}
+          onCreate={contentProps.handleCreateNoteWithProperties}
         />
       </div>
       <NoteListFooter {...contentProps} />

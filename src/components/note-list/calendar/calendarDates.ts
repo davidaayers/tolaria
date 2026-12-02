@@ -176,6 +176,24 @@ function formatter(
 	});
 }
 
+/**
+ * A day for labels and tooltips. The fork's own "friendly" format is English-only, so the calendar
+ * localizes it ("Nov 25, 2026", "25 nov 2026"); every other format is the app-wide one.
+ */
+export function formatDayForDisplay(
+	key: DayKey,
+	locale: AppLocale,
+	dateDisplayFormat: DateDisplayFormat,
+): string {
+	if (dateDisplayFormat !== "friendly")
+		return formatDateValueForDisplay(key, dateDisplayFormat);
+	return formatter(locale, {
+		day: "numeric",
+		month: "short",
+		year: "numeric",
+	}).format(utcDate(key));
+}
+
 function formatWeekRange(
 	days: DayKey[],
 	locale: AppLocale,
@@ -270,7 +288,7 @@ export function fullDayLabel(
 	dateDisplayFormat: DateDisplayFormat = DEFAULT_DATE_DISPLAY_FORMAT,
 ): string {
 	const weekday = formatter(locale, { weekday: "long" }).format(utcDate(key));
-	return `${weekday}, ${formatDateValueForDisplay(key, dateDisplayFormat)}`;
+	return `${weekday}, ${formatDayForDisplay(key, locale, dateDisplayFormat)}`;
 }
 
 /** What a property value means to the calendar: a day, nothing at all, or something that is not a date. */

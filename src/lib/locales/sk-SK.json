@@ -1438,5 +1438,8 @@
   "calendar.clearEndDate": "Nepoužívať dátum ukončenia",
   "calendar.quarter": "Štvrťrok",
   "calendar.year": "Rok",
-  "calendar.showIcons": "Zobraziť ikony poznámok"
+  "calendar.showIcons": "Zobraziť ikony poznámok",
+  "command.view.showAsList": "Zobraziť zoznam poznámok ako zoznam",
+  "command.view.showAsKanban": "Zobraziť zoznam poznámok ako Kanban",
+  "command.view.showAsCalendar": "Zobraziť zoznam poznámok ako kalendár"
 }

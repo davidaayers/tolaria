@@ -1438,5 +1438,8 @@
   "calendar.clearEndDate": "Jangan gunakan tanggal berakhir",
   "calendar.quarter": "Kuartal",
   "calendar.year": "Tahun",
-  "calendar.showIcons": "Tampilkan ikon catatan"
+  "calendar.showIcons": "Tampilkan ikon catatan",
+  "command.view.showAsList": "Tampilkan Daftar Catatan sebagai Daftar",
+  "command.view.showAsKanban": "Tampilkan Daftar Catatan sebagai Kanban",
+  "command.view.showAsCalendar": "Tampilkan Daftar Catatan sebagai Kalender"
 }

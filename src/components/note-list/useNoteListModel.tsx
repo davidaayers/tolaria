@@ -425,6 +425,7 @@ function noteListHeaderModel(params: NoteListLayoutModelParams) {
     propertyPicker: params.content.propertyPicker,
     handleSortChange: params.content.handleSortChange,
     handleCreateNote: params.interaction.handleCreateNote,
+    handleCreateNoteWithProperties: params.interaction.handleCreateNoteWithProperties,
     onOpenType: params.onOpenType,
     toggleSearch: params.content.toggleSearch,
     setSearch: params.content.setSearch,

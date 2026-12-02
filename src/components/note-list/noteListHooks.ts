@@ -35,6 +35,7 @@ import { prefetchNoteContent } from '../../hooks/useTabManagement'
 import type { NoteListPropertiesScope } from './noteListPropertiesEvents'
 import type { AllNotesFileVisibility } from '../../utils/allNotesFileVisibility'
 import { viewMatchesSelection } from '../../utils/viewIdentity'
+import { createNoteForSelection, type InitialNoteProperties } from './noteListCreate'
 import { collectionFromSelection } from '../../collections/collectionFromSelection'
 import { resolveCollectionEntries } from '../../collections/resolveCollectionEntries'
 
@@ -984,35 +985,6 @@ interface UseNoteListInteractionsParams {
   onCreateNote: (type?: string, options?: ImmediateCreateOptions) => void
 }
 
-function createNoteRequestForSelection(selection: SidebarSelection): {
-  options?: ImmediateCreateOptions
-  type?: string
-} {
-  if (selection.kind === 'sectionGroup') return { type: selection.type }
-  if (selection.kind === 'folder') {
-    return {
-      options: {
-        creationPath: 'folder_header',
-        folderPath: selection.path,
-        vaultPath: selection.rootPath,
-      },
-    }
-  }
-  return {}
-}
-
-function createNoteForSelection(
-  onCreateNote: (type?: string, options?: ImmediateCreateOptions) => void,
-  selection: SidebarSelection,
-): void {
-  const request = createNoteRequestForSelection(selection)
-  if (request.options) {
-    onCreateNote(request.type, request.options)
-    return
-  }
-  onCreateNote(request.type)
-}
-
 function resolveChangesContextMenuEntry(
   event: React.KeyboardEvent<HTMLDivElement>,
   isChangesView: boolean,
@@ -1213,6 +1185,11 @@ export function useNoteListInteractions(options: UseNoteListInteractionsParams) 
     createNoteForSelection(onCreateNote, selection)
   }, [onCreateNote, selection])
 
+  /** Creates a note in the current list that starts with these properties, e.g. a calendar day. */
+  const handleCreateNoteWithProperties = useCallback((properties: InitialNoteProperties) => {
+    createNoteForSelection(onCreateNote, selection, properties)
+  }, [onCreateNote, selection])
+
   const toggleGroup = useCallback((label: string) => {
     setCollapsedGroups((prev) => toggleSetMember(prev, label))
   }, [])
@@ -1221,6 +1198,7 @@ export function useNoteListInteractions(options: UseNoteListInteractionsParams) 
     collapsedGroups,
     handleClickNote,
     handleCreateNote,
+    handleCreateNoteWithProperties,
     handleListKeyDown,
     multiSelect,
     noteListKeyboard,

@@ -1438,5 +1438,8 @@
   "calendar.clearEndDate": "不使用结束日期",
   "calendar.quarter": "季度",
   "calendar.year": "年",
-  "calendar.showIcons": "显示笔记图标"
+  "calendar.showIcons": "显示笔记图标",
+  "command.view.showAsList": "以列表形式显示笔记列表",
+  "command.view.showAsKanban": "以看板形式显示笔记列表",
+  "command.view.showAsCalendar": "以日历视图显示笔记列表"
 }

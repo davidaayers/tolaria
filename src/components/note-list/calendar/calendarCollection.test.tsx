@@ -493,7 +493,7 @@ describe("calendar collection layout", () => {
 		).toHaveAccessibleName("Calendar dates: start");
 		await chooseMenuOption("layout-menu-button", "layout-option-kanban");
 		expect(screen.getByTestId("group-by-menu-button")).toHaveAccessibleName(
-			"Group by property",
+			"Group by owner",
 		);
 		second.unmount();
 

@@ -1438,5 +1438,8 @@
   "calendar.clearEndDate": "Не выкарыстоўваць дату заканчэння",
   "calendar.quarter": "Квартал",
   "calendar.year": "Год",
-  "calendar.showIcons": "Паказваць значкі нататак"
+  "calendar.showIcons": "Паказваць значкі нататак",
+  "command.view.showAsList": "Паказваць спіс нататак як спіс",
+  "command.view.showAsKanban": "Паказваць спіс нататак як канбан",
+  "command.view.showAsCalendar": "Паказваць спіс нататак як каляндар"
 }

@@ -1438,5 +1438,8 @@
   "calendar.clearEndDate": "No usar una fecha de finalización",
   "calendar.quarter": "Trimestre",
   "calendar.year": "Año",
-  "calendar.showIcons": "Mostrar iconos de notas"
+  "calendar.showIcons": "Mostrar iconos de notas",
+  "command.view.showAsList": "Mostrar la lista de notas como lista",
+  "command.view.showAsKanban": "Mostrar la lista de notas como Kanban",
+  "command.view.showAsCalendar": "Mostrar la lista de notas como calendario"
 }

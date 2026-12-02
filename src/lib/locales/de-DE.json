@@ -1438,5 +1438,8 @@
   "calendar.clearEndDate": "Kein Enddatum verwenden",
   "calendar.quarter": "Quartal",
   "calendar.year": "Jahr",
-  "calendar.showIcons": "Notizsymbole anzeigen"
+  "calendar.showIcons": "Notizsymbole anzeigen",
+  "command.view.showAsList": "Notizenliste als Liste anzeigen",
+  "command.view.showAsKanban": "Notizenliste als Kanban anzeigen",
+  "command.view.showAsCalendar": "Notizenliste als Kalender anzeigen"
 }

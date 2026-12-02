@@ -1438,5 +1438,8 @@
   "calendar.clearEndDate": "종료 날짜를 사용하지 마세요",
   "calendar.quarter": "분기",
   "calendar.year": "년",
-  "calendar.showIcons": "노트 아이콘 표시"
+  "calendar.showIcons": "노트 아이콘 표시",
+  "command.view.showAsList": "노트 목록을 목록으로 표시",
+  "command.view.showAsKanban": "노트 목록을 칸반으로 표시",
+  "command.view.showAsCalendar": "노트 목록을 캘린더로 표시"
 }

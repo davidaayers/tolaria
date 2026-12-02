@@ -1,12 +1,14 @@
 import type { MouseEvent, ReactNode } from 'react'
-import { Kanban, ListBullets, type Icon } from '@phosphor-icons/react'
+import { CalendarBlank, Kanban, ListBullets, type Icon } from '@phosphor-icons/react'
+import { CalendarLayout, CalendarMissingProperty } from '../components/note-list/calendar/CalendarLayout'
 import type { DayKey } from '../components/note-list/calendar/calendarDates'
-import type { DateWrite } from '../components/note-list/calendar/calendarModel'
+import { type DateWrite, isTimestampProperty } from '../components/note-list/calendar/calendarModel'
 import { KanbanLayout } from '../components/note-list/KanbanLayout'
 import type { AppLocale, TranslationKey } from '../lib/i18n'
 import type { VaultEntry, ViewFile } from '../types'
 import {
   type CalendarSettings,
+  COLLECTION_PRESENTATION_CALENDAR,
   COLLECTION_PRESENTATION_KANBAN,
   COLLECTION_PRESENTATION_LIST,
   type CollectionPresentationType,
@@ -45,6 +47,7 @@ export interface CalendarLayoutBindings {
 
 export interface CollectionLayoutRendererProps extends CollectionLayoutSharedProps {
   listContent: ReactNode
+  calendar: CalendarLayoutBindings
   groupBy: string
   columnOrder: string[]
   onColumnOrderChange: (order: string[]) => void
@@ -61,14 +64,32 @@ export interface CollectionLayoutRendererProps extends CollectionLayoutSharedPro
   onMove: (entry: VaultEntry, value: string | null) => void
 }
 
+export type LayoutRequirementConfig = Partial<Pick<CalendarSettings, 'dateProperty' | 'endDateProperty'>> & { groupBy?: string }
+
+export type CollectionLayoutControl = 'groupBy' | 'dateProperty'
+
 export interface CollectionLayoutRegistration {
   type: CollectionPresentationType
   labelKey: TranslationKey
   icon: Icon
   /** Header controls this layout adds next to the shared note-list actions. */
-  controls: readonly 'groupBy'[]
-  requiredProperties: (config: Record<string, unknown>) => string[]
+  controls: readonly CollectionLayoutControl[]
+  requiredProperties: (config: LayoutRequirementConfig) => string[]
   render: (props: CollectionLayoutRendererProps) => ReactNode
+  /** Replaces the generic "no notes have this property" state with a layout-specific one. */
+  renderMissing?: (props: CollectionLayoutRendererProps, property: string) => ReactNode
+}
+
+function sharedLayoutProps(props: CollectionLayoutRendererProps): CollectionLayoutSharedProps {
+  const { entries, allEntries, properties, locale, typeEntryMap, displayPropsOverride, selectedNotePath, onOpen } = props
+  return { entries, allEntries, properties, locale, typeEntryMap, displayPropsOverride, selectedNotePath, onOpen }
+}
+
+/** Timestamp sources (created, modified) are always present; only frontmatter date keys must exist on a note. */
+function calendarRequiredProperties({ dateProperty, endDateProperty }: LayoutRequirementConfig): string[] {
+  return [dateProperty, endDateProperty].filter(
+    (property): property is string => typeof property === 'string' && !isTimestampProperty(property),
+  )
 }
 
 const registrations: CollectionLayoutRegistration[] = [
@@ -87,6 +108,17 @@ const registrations: CollectionLayoutRegistration[] = [
     controls: ['groupBy'],
     requiredProperties: (config) => typeof config.groupBy === 'string' ? [config.groupBy] : [],
     render: (props) => <KanbanLayout {...props} />,
+  },
+  {
+    type: COLLECTION_PRESENTATION_CALENDAR,
+    labelKey: 'layout.calendar',
+    icon: CalendarBlank,
+    controls: ['dateProperty'],
+    requiredProperties: calendarRequiredProperties,
+    render: (props) => <CalendarLayout {...sharedLayoutProps(props)} calendar={props.calendar} />,
+    renderMissing: ({ calendar, locale }, property) => (
+      <CalendarMissingProperty calendar={calendar} locale={locale} property={property} />
+    ),
   },
 ]
 

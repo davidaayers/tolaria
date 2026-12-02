@@ -1438,5 +1438,8 @@
   "calendar.clearEndDate": "Không sử dụng ngày kết thúc",
   "calendar.quarter": "Quý",
   "calendar.year": "Năm",
-  "calendar.showIcons": "Hiện biểu tượng ghi chú"
+  "calendar.showIcons": "Hiện biểu tượng ghi chú",
+  "command.view.showAsList": "Hiển thị Danh sách Ghi chú dưới dạng Danh sách",
+  "command.view.showAsKanban": "Hiển thị Danh sách ghi chú dưới dạng Kanban",
+  "command.view.showAsCalendar": "Hiển thị Danh sách Ghi chú dưới dạng Lịch"
 }

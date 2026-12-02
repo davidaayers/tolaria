@@ -11,6 +11,9 @@ export type CollectionPresentationType =
 
 export type CalendarViewMode = 'month' | 'week' | 'quarter' | 'year'
 
+/** Command-palette event that switches the current list to the layout named in `detail`. */
+export const SET_COLLECTION_LAYOUT_EVENT = 'laputa:set-collection-layout'
+
 export interface ListCollectionPresentationConfig {
   type: typeof COLLECTION_PRESENTATION_LIST
   sort: string | null

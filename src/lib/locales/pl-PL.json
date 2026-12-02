@@ -1438,5 +1438,8 @@
   "calendar.clearEndDate": "Nie używaj daty zakończenia",
   "calendar.quarter": "Kwartał",
   "calendar.year": "Rok",
-  "calendar.showIcons": "Pokaż ikony notatek"
+  "calendar.showIcons": "Pokaż ikony notatek",
+  "command.view.showAsList": "Pokaż listę notatek jako listę",
+  "command.view.showAsKanban": "Pokaż listę notatek jako Kanban",
+  "command.view.showAsCalendar": "Pokaż listę notatek jako kalendarz"
 }

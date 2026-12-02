@@ -1438,5 +1438,8 @@
   "calendar.clearEndDate": "Не використовувати дату завершення",
   "calendar.quarter": "Квартал",
   "calendar.year": "Рік",
-  "calendar.showIcons": "Показувати значки нотаток"
+  "calendar.showIcons": "Показувати значки нотаток",
+  "command.view.showAsList": "Показувати список нотаток як список",
+  "command.view.showAsKanban": "Показати список нотаток як канбан",
+  "command.view.showAsCalendar": "Показувати список нотаток як календар"
 }
