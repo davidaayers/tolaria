@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { KanbanColumnConfig } from '../../collections/collectionTypes'
+import { DEFAULT_CALENDAR_SETTINGS } from '../../collections/presentationConfig'
 import type { ViewDefinition, ViewFile } from '../../types'
 import {
   effectiveLayout,
@@ -31,9 +32,12 @@ describe('collectionLayoutConfig', () => {
 
   it('reads stored layout files defensively', () => {
     expect(readStoredLayout({ type: 'kanban', groupBy: 7, properties: ['owner', 3], columnOrder: 'Done' })).toEqual({
-      layout: 'kanban', groupBy: 'status', properties: ['owner'], columnOrder: [], columns: [],
+      layout: 'kanban', groupBy: 'status', properties: ['owner'], columnOrder: [], columns: [], calendar: DEFAULT_CALENDAR_SETTINGS,
     })
-    expect(readStoredLayout({ type: 'calendar' })).toBeUndefined()
+    expect(readStoredLayout({ type: 'calendar', dateProperty: 'due', view: 'week' })).toMatchObject({
+      layout: 'calendar', calendar: { ...DEFAULT_CALENDAR_SETTINGS, dateProperty: 'due', view: 'week' },
+    })
+    expect(readStoredLayout({ type: 'graph' })).toBeUndefined()
     expect(readStoredLayout(['kanban'])).toBeUndefined()
   })
 

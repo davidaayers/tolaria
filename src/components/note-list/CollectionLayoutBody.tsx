@@ -8,6 +8,9 @@ import { Button } from '@/components/ui/button'
 import { isWritableGroupKey } from './collectionLayoutConfig'
 import type { CollectionLayoutState } from './useCollectionLayout'
 
+/** Writes one frontmatter property; resolves once the write settled. */
+export type WriteNoteProperty = (entry: VaultEntry, property: string, value: string | null) => unknown
+
 interface CollectionLayoutBodyProps {
   layout: CollectionLayoutState
   listContent: ReactNode
@@ -18,7 +21,7 @@ interface CollectionLayoutBodyProps {
   displayPropsOverride?: string[] | null
   selectedNotePath?: string | null
   onOpen: (entry: VaultEntry, event: MouseEvent) => void
-  onMove: (entry: VaultEntry, property: string, value: string | null) => void
+  onMove: WriteNoteProperty
   views?: ViewFile[]
   boardView?: ViewFile | null
   onApplyMove?: (entry: VaultEntry, plan: ViewColumnMovePlan) => Promise<void>

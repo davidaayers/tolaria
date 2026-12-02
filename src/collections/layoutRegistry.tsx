@@ -1,19 +1,51 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { Kanban, ListBullets, type Icon } from '@phosphor-icons/react'
+import type { DayKey } from '../components/note-list/calendar/calendarDates'
+import type { DateWrite } from '../components/note-list/calendar/calendarModel'
 import { KanbanLayout } from '../components/note-list/KanbanLayout'
 import type { AppLocale, TranslationKey } from '../lib/i18n'
 import type { VaultEntry, ViewFile } from '../types'
-import { COLLECTION_PRESENTATION_KANBAN, COLLECTION_PRESENTATION_LIST, type CollectionPresentationType, type KanbanColumnConfig } from './collectionTypes'
+import {
+  type CalendarSettings,
+  COLLECTION_PRESENTATION_KANBAN,
+  COLLECTION_PRESENTATION_LIST,
+  type CollectionPresentationType,
+  type KanbanColumnConfig,
+} from './collectionTypes'
 import type { ViewColumnCreatePlan } from './kanbanViewColumnCreate'
 import type { ViewColumnMovePlan } from './kanbanViewColumnMove'
 
-export interface CollectionLayoutRendererProps {
-  listContent: ReactNode
+/** What every layout gets: the list's notes, how to draw a card, and how to open a note. */
+export interface CollectionLayoutSharedProps {
   entries: VaultEntry[]
   /** Every vault entry, so card property chips resolve links exactly like list rows. */
   allEntries: VaultEntry[]
-  groupBy: string
   properties: string[]
+  locale: AppLocale
+  typeEntryMap: Record<string, VaultEntry>
+  displayPropsOverride?: string[] | null
+  selectedNotePath?: string | null
+  onOpen: (entry: VaultEntry, event: MouseEvent) => void
+}
+
+export interface CalendarLayoutBindings {
+  settings: CalendarSettings
+  /** The configured date property, or the list's best one; null when the list has no date property. */
+  dateProperty: string | null
+  /** Frontmatter date properties the list's notes carry. */
+  dateOptions: string[]
+  /** False for read-only sources (created/modified dates) and keys a drop must not write. */
+  canReschedule: boolean
+  onSettingsChange: (patch: Partial<CalendarSettings>) => void
+  /** Writes one date property; a range move calls it once per date, in order. */
+  onWriteDate: (entry: VaultEntry, write: DateWrite) => Promise<void>
+  onCreate: (day: DayKey) => void
+  onUseList: () => void
+}
+
+export interface CollectionLayoutRendererProps extends CollectionLayoutSharedProps {
+  listContent: ReactNode
+  groupBy: string
   columnOrder: string[]
   onColumnOrderChange: (order: string[]) => void
   /** Saved-View columns; when non-empty they replace group-by columns. */
@@ -26,11 +58,6 @@ export interface CollectionLayoutRendererProps {
   onApplyMove?: (entry: VaultEntry, plan: ViewColumnMovePlan) => Promise<void>
   /** Creates a card in a View-driven column; absent means the board cannot create notes. */
   onCreateCard?: (title: string, plan: ViewColumnCreatePlan) => void
-  locale: AppLocale
-  typeEntryMap: Record<string, VaultEntry>
-  displayPropsOverride?: string[] | null
-  selectedNotePath?: string | null
-  onOpen: (entry: VaultEntry, event: MouseEvent) => void
   onMove: (entry: VaultEntry, value: string | null) => void
 }
 

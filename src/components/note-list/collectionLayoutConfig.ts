@@ -1,13 +1,20 @@
 import { invoke } from '@tauri-apps/api/core'
 import { collectionLayoutKey } from '../../collections/collectionLayoutKey'
 import {
+  type CalendarSettings,
+  COLLECTION_PRESENTATION_CALENDAR,
   COLLECTION_PRESENTATION_KANBAN,
   COLLECTION_PRESENTATION_LIST,
   type CollectionPresentationConfig,
   type CollectionPresentationType,
   type KanbanColumnConfig,
 } from '../../collections/collectionTypes'
-import { kanbanColumns } from '../../collections/presentationConfig'
+import {
+  calendarSettingsFrom,
+  DEFAULT_CALENDAR_SETTINGS,
+  hasCalendarSettings,
+  kanbanColumns,
+} from '../../collections/presentationConfig'
 import type { SidebarSelection, VaultEntry, ViewDefinition, ViewFile } from '../../types'
 
 export interface LayoutSettings {
@@ -17,6 +24,8 @@ export interface LayoutSettings {
   columnOrder: string[]
   /** Saved-View columns; when non-empty they replace group-by columns. */
   columns: KanbanColumnConfig[]
+  /** Kept even while another layout shows, so switching back restores the calendar. */
+  calendar: CalendarSettings
 }
 
 export interface LayoutPersistenceTarget {
@@ -49,7 +58,7 @@ function storedKanbanConfig(existing: ViewPresentation): StoredKanbanConfig {
 
 function mergedViewPresentation(existing: ViewPresentation | undefined, next: ViewDefinition['presentation']): ViewPresentation {
   const merged = { ...existing, ...next } as ViewPresentation
-  if (next?.type === COLLECTION_PRESENTATION_LIST && existing?.type === COLLECTION_PRESENTATION_KANBAN) {
+  if (next?.type !== COLLECTION_PRESENTATION_KANBAN && existing?.type === COLLECTION_PRESENTATION_KANBAN) {
     merged.kanbanConfig = storedKanbanConfig(existing)
   } else if (next?.type === COLLECTION_PRESENTATION_KANBAN) {
     delete merged.kanbanConfig
@@ -84,8 +93,16 @@ function saveVaultLayoutFile(target: LayoutPersistenceTarget, settings: LayoutSe
       groupBy: settings.groupBy,
       columnOrder: settings.columnOrder,
       properties: settings.properties,
+      ...storedCalendarSettings(settings),
     },
   }).catch(() => undefined)
+}
+
+/** Calendar settings are only written once the list has used or configured a calendar. */
+function storedCalendarSettings(settings: LayoutSettings): Partial<CalendarSettings> {
+  const untouched = JSON.stringify(settings.calendar) === JSON.stringify(DEFAULT_CALENDAR_SETTINGS)
+  if (settings.layout !== COLLECTION_PRESENTATION_CALENDAR && untouched) return {}
+  return { ...settings.calendar }
 }
 
 /** Writes only the limits a column sets, so saved YAML stays free of nulls. */
@@ -104,6 +121,9 @@ function viewPresentationFor(view: ViewFile, settings: LayoutSettings): ViewDefi
     const base = { type: COLLECTION_PRESENTATION_KANBAN, groupBy, properties, columnOrder } as const
     return columns.length > 0 ? { ...base, columns: serializeColumns(columns) } : base
   }
+  if (settings.layout === COLLECTION_PRESENTATION_CALENDAR) {
+    return { type: COLLECTION_PRESENTATION_CALENDAR, ...settings.calendar, properties: settings.properties }
+  }
   return { type: COLLECTION_PRESENTATION_LIST, sort: view.definition.sort, properties: view.definition.listPropertiesDisplay }
 }
 
@@ -118,8 +138,10 @@ function isConfigRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 }
 
+const LAYOUT_TYPES: readonly unknown[] = [COLLECTION_PRESENTATION_LIST, COLLECTION_PRESENTATION_KANBAN, COLLECTION_PRESENTATION_CALENDAR]
+
 function isLayoutType(value: unknown): value is CollectionPresentationType {
-  return value === COLLECTION_PRESENTATION_LIST || value === COLLECTION_PRESENTATION_KANBAN
+  return LAYOUT_TYPES.includes(value)
 }
 
 function stringArray(value: unknown): string[] {
@@ -134,6 +156,7 @@ export function readStoredLayout(value: unknown): LayoutSettings | undefined {
     properties: stringArray(value.properties),
     columnOrder: stringArray(value.columnOrder),
     columns: kanbanColumns(value.columns),
+    calendar: calendarSettingsFrom(value),
   }
 }
 
@@ -142,25 +165,42 @@ function viewKanbanConfig(presentation: ViewPresentation | undefined): StoredKan
   return presentation?.kanbanConfig
 }
 
+/** Card fields: a calendar View keeps its own at the top level, every other layout uses the Kanban ones. */
+function viewCardProperties(presentation: ViewPresentation | undefined, kanban: StoredKanbanConfig | undefined): string[] {
+  if (presentation?.type === COLLECTION_PRESENTATION_CALENDAR) return stringArray(presentation.properties)
+  return kanban?.properties ?? []
+}
+
 export function persistedViewLayout(target: LayoutPersistenceTarget): LayoutSettings | undefined {
-  const view = viewFor(target)
-  const config = viewKanbanConfig(view?.definition.presentation as ViewPresentation | undefined)
-  if (!config) return undefined
+  const presentation = viewFor(target)?.definition.presentation as ViewPresentation | undefined
+  const config = viewKanbanConfig(presentation)
+  const record: Record<string, unknown> = { ...presentation }
+  if (!config && !hasCalendarSettings(record)) return undefined
   return {
     layout: target.presentation.type,
-    groupBy: config.groupBy ?? DEFAULT_GROUP_BY,
-    properties: config.properties ?? [],
-    columnOrder: config.columnOrder ?? [],
-    columns: kanbanColumns(config.columns),
+    groupBy: config?.groupBy ?? DEFAULT_GROUP_BY,
+    properties: viewCardProperties(presentation, config),
+    columnOrder: config?.columnOrder ?? [],
+    columns: kanbanColumns(config?.columns),
+    calendar: calendarSettingsFrom(record),
   }
 }
 
 function presentationLayout(presentation: CollectionPresentationConfig): LayoutSettings {
-  if (presentation.type !== COLLECTION_PRESENTATION_KANBAN) {
-    return { layout: presentation.type, groupBy: DEFAULT_GROUP_BY, properties: [], columnOrder: [], columns: [] }
+  const base: LayoutSettings = {
+    layout: presentation.type,
+    groupBy: DEFAULT_GROUP_BY,
+    properties: [],
+    columnOrder: [],
+    columns: [],
+    calendar: DEFAULT_CALENDAR_SETTINGS,
   }
+  if (presentation.type === COLLECTION_PRESENTATION_CALENDAR) {
+    return { ...base, properties: presentation.properties, calendar: calendarSettingsFrom({ ...presentation }) }
+  }
+  if (presentation.type !== COLLECTION_PRESENTATION_KANBAN) return base
   return {
-    layout: COLLECTION_PRESENTATION_KANBAN,
+    ...base,
     groupBy: presentation.groupBy ?? DEFAULT_GROUP_BY,
     properties: presentation.properties,
     columnOrder: presentation.columnOrder,
