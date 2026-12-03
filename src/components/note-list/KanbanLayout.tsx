@@ -9,7 +9,10 @@ import { buildViewColumns } from '../../collections/kanbanViewColumns'
 import { type AppLocale, translate } from '../../lib/i18n'
 import type { VaultEntry } from '../../types'
 import { KanbanCardFace, type KanbanCardContext } from './KanbanCard'
+import { KanbanFilterBar } from './KanbanFilterBar'
 import { KanbanColumn, KanbanColumnHeader } from './KanbanColumn'
+import { isDueProperty } from './kanbanCardMeta'
+import { EMPTY_KANBAN_FILTER, entryMatchesKanbanFilter, hasKanbanFilterControls, type KanbanFilter, kanbanFilterOptions } from './kanbanFilter'
 import { groupBoardColumns, type KanbanBoardColumn, viewBoardColumns } from './kanbanBoardColumns'
 import { columnId, moveColumn } from './kanbanModel'
 import { type KanbanActiveItem, kanbanCollisionDetection, useKanbanDrag, useKanbanSensors } from './useKanbanDrag'
@@ -111,10 +114,9 @@ const NO_VIEWS: NonNullable<KanbanLayoutProps['views']> = []
 
 const refuseMove = () => Promise.resolve()
 
-function ViewColumnsBoard(props: KanbanLayoutProps) {
-  const { columns: configs = [], views = NO_VIEWS, boardView = null, onColumnsChange, onApplyMove = refuseMove, onCreateCard, locale } = props
+function ViewColumnsBoard(props: KanbanLayoutProps & { pool: VaultEntry[] }) {
+  const { columns: configs = [], views = NO_VIEWS, boardView = null, onColumnsChange, onApplyMove = refuseMove, onCreateCard, locale, pool } = props
   const [composingKey, setComposingKey] = useState<string | null>(null)
-  const pool = useMemo(() => props.allEntries.filter((entry) => !entry.archived), [props.allEntries])
   const built = useMemo(() => buildViewColumns(pool, configs, views, boardView), [boardView, configs, pool, views])
   const { pending, onCardDrop, canDrop } = useViewCardMoves({ columns: built, onApplyMove })
   const creatable = useMemo(() => {
@@ -147,6 +149,36 @@ function ViewColumnsBoard(props: KanbanLayoutProps) {
   )
 }
 
+/** The notes a board draws its cards from: View-driven columns see every live note, narrowed by the note list search. */
+function useBoardPool(props: KanbanLayoutProps, viewDriven: boolean): VaultEntry[] {
+  const { entries, allEntries, searchEntries } = props
+  return useMemo(() => {
+    if (!viewDriven) return entries
+    const live = allEntries.filter((entry) => !entry.archived)
+    return searchEntries ? searchEntries(live) : live
+  }, [allEntries, entries, searchEntries, viewDriven])
+}
+
+/** Session-only filter; it resets when the board, its grouping or its columns change. */
+function useSessionFilter(scope: string) {
+  const [state, setState] = useState<{ scope: string; filter: KanbanFilter }>({ scope, filter: EMPTY_KANBAN_FILTER })
+  const filter = state.scope === scope ? state.filter : EMPTY_KANBAN_FILTER
+  return [filter, useCallback((next: KanbanFilter) => setState({ scope, filter: next }), [scope])] as const
+}
+
 export function KanbanLayout(props: KanbanLayoutProps) {
-  return props.columns && props.columns.length > 0 ? <ViewColumnsBoard {...props} /> : <GroupBoard {...props} />
+  const viewDriven = Boolean(props.columns && props.columns.length > 0)
+  const pool = useBoardPool(props, viewDriven)
+  const scope = `${props.boardView?.filename ?? ''}|${props.groupBy}|${viewDriven ? props.columns?.map((column) => column.view).join(',') : ''}`
+  const [filter, setFilter] = useSessionFilter(scope)
+  const options = useMemo(() => kanbanFilterOptions(pool, props.properties), [pool, props.properties])
+  const hasDue = props.properties.some(isDueProperty)
+  const shown = useMemo(() => pool.filter((entry) => entryMatchesKanbanFilter(entry, filter, props.properties)), [filter, pool, props.properties])
+  const showBar = hasKanbanFilterControls(filter, options, hasDue)
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      {showBar && <KanbanFilterBar filter={filter} options={options} hasDue={hasDue} total={pool.length} shown={shown.length} locale={props.locale} onChange={setFilter} />}
+      {viewDriven ? <ViewColumnsBoard {...props} pool={shown} /> : <GroupBoard {...props} entries={shown} />}
+    </div>
+  )
 }

@@ -62,6 +62,8 @@ export interface CollectionLayoutRendererProps extends CollectionLayoutSharedPro
   /** Creates a card in a View-driven column; absent means the board cannot create notes. */
   onCreateCard?: (title: string, plan: ViewColumnCreatePlan) => void
   onMove: (entry: VaultEntry, value: string | null) => void
+  /** Narrows notes with the note list's search query, so a board follows the search box. */
+  searchEntries?: (entries: VaultEntry[]) => VaultEntry[]
 }
 
 export type LayoutRequirementConfig = Partial<Pick<CalendarSettings, 'dateProperty' | 'endDateProperty'>> & { groupBy?: string }

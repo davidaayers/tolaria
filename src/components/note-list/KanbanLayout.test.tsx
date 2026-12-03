@@ -115,6 +115,54 @@ describe('KanbanLayout', () => {
     expect(screen.getByRole('button', { name: 'Alpha' })).toHaveAttribute('aria-roledescription', 'scheda')
   })
 
+  describe('quick filter', () => {
+    const iso = (offset: number) => {
+      const date = new Date()
+      date.setDate(date.getDate() + offset)
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+    }
+    const owned = [
+      makeEntry({ path: '/vault/a.md', title: 'Alpha', status: 'Doing', properties: { owner: 'Ada', due: iso(-3) } }),
+      makeEntry({ path: '/vault/b.md', title: 'Beta', status: 'Doing', properties: { owner: 'Bob', due: iso(2) } }),
+      makeEntry({ path: '/vault/c.md', title: 'Gamma', status: 'Done', properties: { owner: 'Ada', due: iso(40) } }),
+    ]
+    const renderFiltered = () => renderBoard({ entries: owned, allEntries: owned, properties: ['owner', 'due'], selectedNotePath: null })
+    const bar = () => screen.getByTestId('kanban-filter-bar')
+
+    it('offers one chip per value of a shown property and narrows the cards to the chosen value', () => {
+      renderFiltered()
+      fireEvent.click(within(bar()).getByRole('button', { name: 'Ada' }))
+      expect(screen.getByRole('button', { name: 'Alpha' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Gamma' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Beta' })).not.toBeInTheDocument()
+      expect(within(bar()).getByRole('button', { name: 'Ada' })).toHaveAttribute('aria-pressed', 'true')
+      expect(within(bar()).getByText('2 of 3 cards')).toBeInTheDocument()
+    })
+
+    it('narrows to overdue cards, then to cards due this week', () => {
+      renderFiltered()
+      fireEvent.click(within(bar()).getByRole('button', { name: 'Overdue' }))
+      expect(screen.getByRole('button', { name: 'Alpha' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Beta' })).not.toBeInTheDocument()
+      fireEvent.click(within(bar()).getByRole('button', { name: 'Due this week' }))
+      expect(screen.getByRole('button', { name: 'Beta' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Alpha' })).not.toBeInTheDocument()
+    })
+
+    it('clears every chip at once', () => {
+      renderFiltered()
+      fireEvent.click(within(bar()).getByRole('button', { name: 'Ada' }))
+      fireEvent.click(within(bar()).getByRole('button', { name: 'Clear filters' }))
+      expect(screen.getAllByRole('button', { name: /^(Alpha|Beta|Gamma)$/ })).toHaveLength(3)
+      expect(within(bar()).queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
+    })
+
+    it('shows no filter bar when no shown property has two values', () => {
+      renderBoard()
+      expect(screen.queryByTestId('kanban-filter-bar')).not.toBeInTheDocument()
+    })
+  })
+
   describe('with saved-View columns', () => {
     const stageIs = (value: string): ViewFile['definition']['filters'] => ({ all: [{ field: 'Stage', op: 'equals', value }] })
     const savedView = (filename: string, name: string, value: string, extra: Partial<ViewFile['definition']> = {}): ViewFile => ({
@@ -128,6 +176,20 @@ describe('KanbanLayout', () => {
     function renderViewBoard(overrides: Partial<Parameters<typeof KanbanLayout>[0]> = {}) {
       return renderBoard({ entries: cards, allEntries: cards, columns: [col('todo.yml'), col('done.yml')], views, selectedNotePath: null, ...overrides })
     }
+
+    it('narrows saved-View columns with the note list search', () => {
+      renderViewBoard({ searchEntries: (list) => list.filter((entry) => entry.title !== 'a') })
+      expect(screen.getByRole('region', { name: 'To do, 2 notes' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'a' })).not.toBeInTheDocument()
+    })
+
+    it('applies the quick filter to saved-View columns', () => {
+      const withArea = [staged('a', 'todo'), staged('b', 'todo'), staged('d', 'done')].map((entry, index) => ({ ...entry, properties: { ...entry.properties, Area: index === 0 ? 'ops' : 'team' } }))
+      renderViewBoard({ entries: withArea, allEntries: withArea, properties: ['Area'] })
+      fireEvent.click(within(screen.getByTestId('kanban-filter-bar')).getByRole('button', { name: 'ops' }))
+      expect(screen.getByRole('region', { name: 'To do, 1 note' })).toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'Done, 0 notes' })).toBeInTheDocument()
+    })
 
     it('renders one column per View and no catch-all column', () => {
       renderViewBoard()

@@ -172,10 +172,16 @@ function useFilteredNoteListSearch({
     [query, searchContext, sortedGroups],
   )
 
+  const searchEntries = useCallback(
+    (list: VaultEntry[]) => filterEntriesByNoteListQuery(list, query, searchContext),
+    [query, searchContext],
+  )
+
   return {
     isFullTextSearching: fullTextSearch.loading,
     searched,
     searchedGroups,
+    searchEntries,
   }
 }
 
@@ -189,7 +195,7 @@ function useNoteListContent(options: UseNoteListContentParams) {
   const typeEntryMap = useTypeEntryMap(entries)
   const properties = useListPropertyPicker({ ...options, typeDocument: sort.typeDocument, typeEntryMap })
   const data = useNoteListData({ ...scopedOptions, ...sort, query: '' })
-  const { isFullTextSearching, searched, searchedGroups } = useFilteredNoteListSearch({
+  const { isFullTextSearching, searched, searchedGroups, searchEntries } = useFilteredNoteListSearch({
     entries,
     sortedEntries: data.searched,
     sortedGroups: data.searchedGroups,
@@ -214,6 +220,7 @@ function useNoteListContent(options: UseNoteListContentParams) {
     isSearching: searchState.isSearching || isFullTextSearching,
     searched,
     searchedGroups,
+    searchEntries,
     visibleEntries,
     typeEntryMap,
   }
@@ -472,6 +479,7 @@ function noteListInteractionModel(params: NoteListLayoutModelParams) {
     onDeleteNoteProperty: params.onDeleteNoteProperty,
     onCreateNoteWithProperties: params.onCreateNoteWithProperties,
     searched: params.content.searched,
+    searchEntries: params.content.searchEntries,
     query: params.content.query,
     noteListFilter: params.noteListFilter,
     filterCounts: params.filterCounts,

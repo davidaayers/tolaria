@@ -30,6 +30,8 @@ interface CollectionLayoutBodyProps {
   onCreateCard?: CollectionLayoutRendererProps['onCreateCard']
   /** Creates a note in this list with these frontmatter properties, e.g. a calendar day. */
   onCreate?: (properties: InitialNoteProperties) => void
+  /** Applies the note list search to notes the layout draws from `allEntries`. */
+  searchEntries?: CollectionLayoutRendererProps['searchEntries']
 }
 
 function MissingGroupProperty({ property, locale, onUseList }: { property: string; locale: AppLocale; onUseList: () => void }) {
@@ -73,6 +75,7 @@ function rendererProps(props: CollectionLayoutBodyProps): CollectionLayoutRender
     boardView: props.boardView,
     onApplyMove: props.onApplyMove,
     onCreateCard: props.onCreateCard,
+    searchEntries: props.searchEntries,
     locale,
     typeEntryMap: props.typeEntryMap,
     displayPropsOverride: props.displayPropsOverride,

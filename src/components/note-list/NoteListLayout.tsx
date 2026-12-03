@@ -474,6 +474,7 @@ export function NoteListLayout({
           onApplyMove={applyMove}
           onCreateCard={createCard}
           onCreate={contentProps.handleCreateNoteWithProperties}
+          searchEntries={contentProps.searchEntries}
         />
       </div>
       <NoteListFooter {...contentProps} />

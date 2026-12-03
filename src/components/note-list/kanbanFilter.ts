@@ -32,6 +32,11 @@ export function isKanbanFilterActive(filter: KanbanFilter): boolean {
   return Object.keys(filter.values).length > 0 || filter.due !== null
 }
 
+/** Whether the filter bar has anything to offer: value chips, due shortcuts, or an active filter to clear. */
+export function hasKanbanFilterControls(filter: KanbanFilter, options: KanbanFilterGroup[], hasDue: boolean): boolean {
+  return hasDue || options.length > 0 || isKanbanFilterActive(filter)
+}
+
 function matchesValues(entry: VaultEntry, values: KanbanFilter['values']): boolean {
   return Object.entries(values).every(([property, chosen]) => {
     const text = scalarText(propertyValue(entry, property))?.toLowerCase()
