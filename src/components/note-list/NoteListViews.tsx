@@ -140,6 +140,12 @@ function renderVirtualItem(_index: number, entry: VaultEntry) {
 	return <VirtualizedNoteItem key={entry.path} entry={entry} />;
 }
 
+// Keyed by note, not by position: a property change that moves a note keeps its row
+// mounted instead of remounting every row it passes (TOL-530).
+function virtualItemKey(_index: number, entry: VaultEntry) {
+	return entry.path;
+}
+
 export function ListView(props: ListViewProps) {
 	const {
 		isArchivedView,
@@ -183,6 +189,7 @@ export function ListView(props: ListViewProps) {
 						hasBottomOverlay ? BOTTOM_OVERLAY_COMPONENTS : NO_EXTRA_COMPONENTS
 					}
 					itemContent={renderVirtualItem}
+					computeItemKey={virtualItemKey}
 				/>
 			</VirtualListRecoveryBoundary>
 		</ListItemRendererContext.Provider>
