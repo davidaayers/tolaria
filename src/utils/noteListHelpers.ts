@@ -17,6 +17,7 @@ import {
 import { evaluateView } from './viewFilters'
 import { viewMatchesSelection } from './viewIdentity'
 import { wikilinkTarget, resolveEntry } from './wikilink'
+import { splitWikilinkHeading } from './wikilinkHeadings'
 import { buildTypeVisibilityLookup, isSectionEntryVisibleForType } from './typeVisibility'
 import {
   compareSortableValues,
@@ -263,9 +264,10 @@ function findBacklinks(entity: VaultEntry, allEntries: VaultEntry[]): VaultEntry
 
   return allEntries.filter((e) => {
     if (e.path === entity.path) return false
-    return e.outgoingLinks.some((link) =>
-      targets.has(link) || targets.has(link.split('/').pop() ?? ''),
-    )
+    return e.outgoingLinks.some((link) => {
+      const noteTarget = splitWikilinkHeading(link).noteTarget
+      return targets.has(noteTarget) || targets.has(noteTarget.split('/').pop() ?? '')
+    })
   })
 }
 

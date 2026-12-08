@@ -21,6 +21,7 @@ import { _wikilinkEntriesRef } from './editorSchema'
 import { insertImageBlockAfterCursor } from './editorImageInsertion'
 import { useBlockNoteSideMenuHoverGuard } from './blockNoteSideMenuHoverGuard'
 import { useEditorLinkActivation } from './useEditorLinkActivation'
+import { useWikilinkHeadingReveal } from './wikilinkHeadingReveal'
 import { ImageLightbox } from './ImageLightbox'
 import { refreshCodeBlockSyntaxHighlighting } from './editorCodeBlockHighlightRefresh'
 import { VaultExpressionProvider } from './VaultExpressionContext'
@@ -322,6 +323,8 @@ export function SingleEditorView(options: {
     sourceEntry?.path,
     (sourceEntry ? workspacePathForEntry(sourceEntry) : null) ?? vaultPath,
   )
+
+  useWikilinkHeadingReveal(editor)
 
   useEffect(() => {
     _wikilinkEntriesRef.current = entries
