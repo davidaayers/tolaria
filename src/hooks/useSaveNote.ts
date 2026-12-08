@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback } from "react";
 import { isTauri, mockInvoke, updateMockContent } from "../mock-tauri";
+import { notifyNoteContentSaved } from "./headingRenameLinks";
+import { getCachedNoteContentEntry } from "./noteContentCache";
 import { cacheNoteContent } from "./useTabManagement";
 
 const MAX_JSON_NOTE_CHARS = 256 * 1024;
@@ -37,8 +39,10 @@ export function useSaveNote(
 ) {
 	const saveNote = useCallback(
 		async (path: string, content: string) => {
+			const previousContent = getCachedNoteContentEntry(path)?.value;
 			await persistContent(path, content);
 			cacheNoteContent(path, content);
+			notifyNoteContentSaved({ path, previousContent, content });
 			if (!isTauri()) {
 				updateMockContent(path, content);
 			}
