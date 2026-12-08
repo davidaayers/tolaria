@@ -17,7 +17,7 @@ import { workspacePathForEntry } from '../utils/workspaces'
 import { observeNativeTextAssistanceDisabled } from '../lib/nativeTextAssistance'
 import { getRuntimeStyleNonce } from '../lib/runtimeStyleNonce'
 import type { VaultEntry } from '../types'
-import { _wikilinkEntriesRef } from './editorSchema'
+import { _wikilinkEntriesRef, _wikilinkSourcePathRef } from './wikilinkRenderContext'
 import { insertImageBlockAfterCursor } from './editorImageInsertion'
 import { useBlockNoteSideMenuHoverGuard } from './blockNoteSideMenuHoverGuard'
 import { useEditorLinkActivation } from './useEditorLinkActivation'
@@ -329,6 +329,10 @@ export function SingleEditorView(options: {
   useEffect(() => {
     _wikilinkEntriesRef.current = entries
   }, [entries])
+
+  useEffect(() => {
+    _wikilinkSourcePathRef.current = sourceEntry?.path ?? null
+  }, [sourceEntry?.path])
 
   useEffect(() => {
     if (previousThemeModeRef.current === themeMode) return

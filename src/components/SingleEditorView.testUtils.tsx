@@ -200,8 +200,9 @@ vi.mock('./WikilinkSuggestionMenu', () => ({
   WikilinkSuggestionMenu: () => <div data-testid="wikilink-suggestion-menu" />,
 }))
 
-vi.mock('./editorSchema', () => ({
+vi.mock('./wikilinkRenderContext', () => ({
   _wikilinkEntriesRef: state.wikilinkEntriesRef,
+  _wikilinkSourcePathRef: { current: null },
 }))
 
 vi.mock('./blockNoteSideMenuHoverGuard', () => ({
