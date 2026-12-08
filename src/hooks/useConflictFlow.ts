@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { isTauri, mockInvoke } from '../mock-tauri'
 import type { VaultEntry } from '../types'
-import { openLocalFile } from '../utils/url'
+import { openLocalFileOrReport } from '../utils/openLocalFileOrReport'
 
 function tauriCall<T>(cmd: string, args: Record<string, unknown>): Promise<T> {
   return isTauri() ? invoke<T>(cmd, args) : mockInvoke<T>(cmd, args)
@@ -57,7 +57,7 @@ function useOpenConflictFileRef({
         onSelectNote(entry)
         closeConflictResolver()
       } else {
-        openLocalFile(fullPath, resolvedPath)
+        void openLocalFileOrReport(fullPath, resolvedPath)
       }
     }
   }, [closeConflictResolver, entries, onSelectNote, resolvedPath])

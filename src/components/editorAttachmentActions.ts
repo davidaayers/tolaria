@@ -1,5 +1,6 @@
 import type { MouseEvent as ReactMouseEvent } from 'react'
-import { normalizeExternalUrl, openExternalUrl, openLocalFile } from '../utils/url'
+import { normalizeExternalUrl, openExternalUrl } from '../utils/url'
+import { openLocalFileOrReport } from '../utils/openLocalFileOrReport'
 import {
   isVaultAttachmentUrl,
   resolveVaultAttachmentPath,
@@ -81,9 +82,7 @@ function openLocalAttachment(options: {
   source: EditorUrlOpenRequest['source']
   vaultPath?: string
 }) {
-  void openLocalFile(options.localPath, options.vaultPath).catch((error) => {
-    console.warn(`[${options.source}] Failed to open attachment:`, error)
-  })
+  void openLocalFileOrReport(options.localPath, options.vaultPath)
 }
 
 function openExternalLink(options: EditorUrlOpenRequest) {
