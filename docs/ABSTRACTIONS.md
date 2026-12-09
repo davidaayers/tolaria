@@ -1195,7 +1195,8 @@ interface VaultEntry {
   belongsTo: string[]       // Parent relationships (wikilinks)
   relatedTo: string[]       // Related entity links (wikilinks)
   relationships: Record<string, string[]>  // All frontmatter fields containing wikilinks
-  outgoingLinks: string[]   // All [[wikilinks]] found in note body
+  outgoingLinks: string[]   // Resolved note links from [[wikilinks]] and
+                            // inline Markdown links
   status: string | null     // Active, Done, Paused, Archived, Dropped
   noteWidth?: 'normal' | 'wide' | null // Rich-editor width mode from `_width`
   modifiedAt: number | null // Unix timestamp (seconds)
@@ -1393,7 +1394,11 @@ This enables arbitrary, extensible relationship types without code changes.
 
 ### Outgoing Links
 
-All `[[wikilinks]]` in the note body (not frontmatter) are extracted by regex and stored in `outgoingLinks`. Used for backlink detection and relationship graphs.
+Wikilinks and inline Markdown links in the note body are stored in
+`outgoingLinks` for backlink detection and relationship graphs. Markdown link
+destinations resolve to their note path, so a heading anchor still links to the
+note. External links, images, and links inside code are ignored. Reference-style
+links are not included.
 
 ### Title / Filename Sync
 
