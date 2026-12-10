@@ -3,6 +3,7 @@ import type { FrontmatterValue } from '../components/Inspector'
 import { updateFrontmatterContent } from '../lib/frontmatterText'
 import { assertVaultWritable } from '../lib/offline/offlineMode'
 import { editRemoteFrontmatter } from '../lib/remoteFrontmatter'
+import { firePropertyHooks } from '../lib/propertyHooks'
 import { createVaultBackend, hasRemoteVault, type VaultFileOps } from '../lib/vaultBackend'
 import { isTauri, trackMockChange, updateMockContent } from '../mock-tauri'
 import type { VaultEntry, VaultPropertyValue } from '../types'
@@ -405,12 +406,38 @@ async function handleFrontmatterFailure({
   return undefined
 }
 
+function hookValue(value: FrontmatterValue | VaultPropertyValue | null | undefined): string | null {
+  if (value == null) return null
+  return Array.isArray(value) ? value.join(', ') : String(value)
+}
+
+/** The value a property held before an edit, read from the cached entry. */
+function previousHookValue(entry: VaultEntry | undefined, key: FrontmatterKey): string | null {
+  if (!entry) return null
+  const lookupKey = canonicalFrontmatterKey(key)
+  if (lookupKey === 'status') return hookValue(entry.status)
+  if (lookupKey === 'type') return hookValue(entry.isA)
+  const propertyKey = Object.keys(entry.properties).find((name) => canonicalFrontmatterKey(name) === lookupKey)
+  return propertyKey ? hookValue(entry.properties[propertyKey]) : null
+}
+
+function notifyPropertyHooks(request: FrontmatterRunRequest, before: VaultEntry | undefined) {
+  const { op, path, key, value, callbacks } = request
+  const noteType = hookValue(before?.isA)
+  void firePropertyHooks(
+    { path, property: canonicalFrontmatterKey(key), from: previousHookValue(before, key), to: op === 'delete' ? null : hookValue(value), noteType },
+    { toast: callbacks.toast },
+  )
+}
+
 /** Run a frontmatter update/delete and apply the result to state.
  *  Returns the new file content on success, or undefined on failure. */
 export async function runFrontmatterAndApply(request: FrontmatterRunRequest): Promise<MarkdownContent | undefined> {
   const { op, path, key, value, callbacks, options } = request
+  const before = callbacks.getEntry?.(path)
   try {
     const newContent = await executeFrontmatterOp({ op, path, key, value })
+    notifyPropertyHooks(request, before)
     callbacks.cacheContent?.(path, newContent)
     if (callbacks.shouldApply && !callbacks.shouldApply(path)) return undefined
     callbacks.updateTab(path, newContent)

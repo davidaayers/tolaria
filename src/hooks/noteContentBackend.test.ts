@@ -12,6 +12,7 @@ import { runFrontmatterAndApply, type FrontmatterApplyCallbacks } from './frontm
 
 const { tauriInvoke } = vi.hoisted(() => ({ tauriInvoke: vi.fn() }))
 vi.mock('@tauri-apps/api/core', () => ({ invoke: tauriInvoke }))
+vi.mock('../lib/propertyHooks', () => ({ firePropertyHooks: vi.fn() }))
 
 const NOTE = '/vault/notes/backend.md'
 

@@ -11,6 +11,7 @@ import { useNoteActions } from './useNoteActions'
 import { RAPID_CREATE_NOTE_SETTLE_MS } from './useNoteCreation'
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }))
+vi.mock('../lib/propertyHooks', () => ({ firePropertyHooks: vi.fn() }))
 vi.mock('../mock-tauri', () => ({
   isTauri: vi.fn(() => false),
   addMockEntry: vi.fn(),

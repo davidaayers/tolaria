@@ -2232,3 +2232,7 @@ The editor schema reuses the durable embedded-HTML codec through `embeddedBlockP
 ## Visible note order
 
 `useNoteListModel` obtains one memoized `visibleEntries` array from `useVisibleNotesSync`: the entity followed by searched relationship groups in neighborhood views, or the searched list elsewhere. Keyboard navigation, range selection, and deletion focus consume that same array. App-level consumers receive the same order through `visibleNotesRef`, with deleted-note previews filtered out. Deletion focus snapshots change only when the list inputs or callbacks change; inbox auto-advance keeps its existing next-only rule.
+
+## Property-change hooks
+
+`.tolaria/hooks.yml` in a vault lists commands to run when a note property changes in the app (ADR 0305). `runFrontmatterAndApply` reports each successful write to `firePropertyHooks` (`src/lib/propertyHooks.ts`), which calls the Rust `run_property_hooks` command (`src-tauri/src/property_hooks.rs`). Hooks run as argv in the vault root, only after the user trusts the exact file contents (`trust_vault_hooks`); edits to the file revoke trust. External edits do not fire hooks.

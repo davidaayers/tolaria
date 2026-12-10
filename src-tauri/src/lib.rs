@@ -39,6 +39,7 @@ pub mod pi_cli;
 mod pi_config;
 mod pi_discovery;
 mod pi_events;
+mod property_hooks;
 pub mod search;
 #[cfg(desktop)]
 mod session_end;
@@ -285,6 +286,8 @@ macro_rules! app_invoke_handler {
             commands::save_note_content,
             commands::save_note_content_bytes,
             commands::update_frontmatter,
+            property_hooks::run_property_hooks,
+            property_hooks::trust_vault_hooks,
             commands::delete_frontmatter_property,
             commands::rename_note,
             commands::rename_note_filename,
