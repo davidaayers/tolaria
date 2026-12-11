@@ -19,6 +19,7 @@ import { McpSetupDialog } from './components/McpSetupDialog'
 import { NoteList } from './components/NoteList'
 import type { NoteListMultiSelectionCommands } from './components/note-list/multiSelectionCommands'
 import { openNoteListPropertiesPicker } from './components/note-list/noteListPropertiesEvents'
+import { createNoteCommandHandler } from './components/note-list/noteListCreate'
 import { NoteRetargetingDialogs } from './components/note-retargeting/NoteRetargetingDialogs'
 import { focusNoteIconPropertyEditor } from './components/noteIconPropertyEvents'
 import { PulseView } from './components/PulseView'
@@ -1484,7 +1485,7 @@ function MainApp({ noteWindowParams }: { noteWindowParams: NoteWindowParams | nu
     onReplaceInNote: activeDeletedFile ? undefined : replaceInNoteCommand,
     onTurnCurrentBlockInto: activeDeletedFile ? undefined : turnCurrentBlockIntoCommand,
     onPastePlainText: pastePlainTextCommand,
-    onCreateNote: notes.handleCreateNoteImmediate,
+    onCreateNote: createNoteCommandHandler(notes.handleCreateNoteImmediate, effectiveSelection),
     onCreateNoteOfType: notes.handleCreateNoteImmediate,
     onSave: appSave.handleSave,
     onUndo: undoCommand,
