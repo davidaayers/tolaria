@@ -48,6 +48,7 @@ import { useAppCommands } from './hooks/useAppCommands'
 import { useAppNavigation } from './hooks/useAppNavigation'
 import { AppPreferencesProvider, useAppPreferences } from './hooks/useAppPreferences'
 import { useAppSave } from './hooks/useAppSave'
+import { useMarkdownLinkVault } from './hooks/useMarkdownLinkVault'
 import { useAppViewActions } from './hooks/useAppViewActions'
 import { useAppWindowControls } from './hooks/useAppWindowControls'
 import { useAutoGit } from './hooks/useAutoGit'
@@ -761,6 +762,7 @@ function MainApp({ noteWindowParams }: { noteWindowParams: NoteWindowParams | nu
     onInternalVaultWrite: markRecentVaultWrite,
     locale: appLocale,
   })
+  useMarkdownLinkVault(vault.entries, resolvedPath)
   useEffect(() => {
     appSaveFlushBeforeActionRef.current = appSave.flushBeforeAction
     appSavePendingForPathRef.current = appSave.savePendingForPath
