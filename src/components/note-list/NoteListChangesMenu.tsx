@@ -58,8 +58,15 @@ function useContextMenuDismissal(
     const handleOutsideClick = (event: MouseEvent) => {
       if (ctxMenuRef.current && !ctxMenuRef.current.contains(event.target as Node)) closeCtxMenu()
     }
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeCtxMenu()
+    }
     document.addEventListener('mousedown', handleOutsideClick)
-    return () => document.removeEventListener('mousedown', handleOutsideClick)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick)
+      document.removeEventListener('keydown', handleEscape)
+    }
   }, [ctxMenu, closeCtxMenu, ctxMenuRef])
 }
 

@@ -190,6 +190,17 @@ describe('NoteList changes view', () => {
     expect(screen.getByTestId('discard-changes-button')).toBeInTheDocument()
   })
 
+  it('closes the discard context menu when Escape is pressed', () => {
+    renderNoteList({ selection: changesSelection, modifiedFiles, onDiscardFile: vi.fn() })
+    const noteItem = screen.getByText('Build Laputa App').closest('[class*="border-b"]')!
+    fireEvent.contextMenu(noteItem)
+    expect(screen.getByTestId('changes-context-menu')).toBeInTheDocument()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+
+    expect(screen.queryByTestId('changes-context-menu')).not.toBeInTheDocument()
+  })
+
   it('keeps the discard menu visible near the bottom-right viewport edge', () => {
     setViewportSize(320, 180)
     renderNoteList({ selection: changesSelection, modifiedFiles, onDiscardFile: vi.fn() })
