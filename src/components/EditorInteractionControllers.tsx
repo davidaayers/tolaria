@@ -19,6 +19,7 @@ import { TolariaCollapsedHeadingsController, TolariaSideMenu } from './tolariaBl
 import { TolariaFormattingToolbar, TolariaFormattingToolbarController } from './tolariaEditorFormatting'
 import type { SuggestionAction } from './singleEditorSuggestionItems'
 import type { useSuggestionMenuItems } from './singleEditorSuggestionItems'
+import { WikilinkEditController } from './WikilinkEditController'
 
 type EditorInteractionControllersProps = ReturnType<typeof useSuggestionMenuItems> & {
   editor: ReturnType<typeof useCreateBlockNote>
@@ -97,6 +98,7 @@ function EditorToolbarControllers({
         linkToolbar={linkToolbar}
         floatingUIOptions={floatingUIOptions}
       />
+      <WikilinkEditController locale={locale} />
       <TolariaFilePanelController />
     </>
   )

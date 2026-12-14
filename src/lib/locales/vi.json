@@ -1450,5 +1450,6 @@
   "calendar.showIcons": "Hiện biểu tượng ghi chú",
   "command.view.showAsList": "Hiển thị Danh sách Ghi chú dưới dạng Danh sách",
   "command.view.showAsKanban": "Hiển thị Danh sách ghi chú dưới dạng Kanban",
-  "command.view.showAsCalendar": "Hiển thị Danh sách Ghi chú dưới dạng Lịch"
+  "command.view.showAsCalendar": "Hiển thị Danh sách Ghi chú dưới dạng Lịch",
+  "editor.linkAction.edit": "Chỉnh sửa liên kết"
 }

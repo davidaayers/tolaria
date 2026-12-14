@@ -1450,5 +1450,6 @@
   "calendar.showIcons": "Показувати значки нотаток",
   "command.view.showAsList": "Показувати список нотаток як список",
   "command.view.showAsKanban": "Показати список нотаток як канбан",
-  "command.view.showAsCalendar": "Показувати список нотаток як календар"
+  "command.view.showAsCalendar": "Показувати список нотаток як календар",
+  "editor.linkAction.edit": "Редагувати посилання"
 }

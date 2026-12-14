@@ -1450,5 +1450,6 @@
   "calendar.showIcons": "Tampilkan ikon catatan",
   "command.view.showAsList": "Tampilkan Daftar Catatan sebagai Daftar",
   "command.view.showAsKanban": "Tampilkan Daftar Catatan sebagai Kanban",
-  "command.view.showAsCalendar": "Tampilkan Daftar Catatan sebagai Kalender"
+  "command.view.showAsCalendar": "Tampilkan Daftar Catatan sebagai Kalender",
+  "editor.linkAction.edit": "Edit tautan"
 }

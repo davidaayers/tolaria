@@ -1450,5 +1450,6 @@
   "calendar.showIcons": "顯示筆記圖示",
   "command.view.showAsList": "以清單形式顯示筆記清單",
   "command.view.showAsKanban": "以看板方式顯示筆記清單",
-  "command.view.showAsCalendar": "以行事曆方式顯示筆記清單"
+  "command.view.showAsCalendar": "以行事曆方式顯示筆記清單",
+  "editor.linkAction.edit": "編輯連結"
 }

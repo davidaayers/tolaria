@@ -1450,5 +1450,6 @@
   "command.view.showAsCalendar": "Pakazvać spis natatak jak kaliandar",
   "sidebar.reorder.typeFailed": "Nie ŭdalosia zmianić paradak razdzielaŭ typaŭ — adkručana nazad",
   "sidebar.reorder.favoritesFailed": "Nie ŭdalosia zmianić paradak abranaha — adkručana nazad",
-  "savedViews.reorderFailed": "Nie ŭdalosia zmianić paradak vyhliadaŭ — adkručana nazad"
+  "savedViews.reorderFailed": "Nie ŭdalosia zmianić paradak vyhliadaŭ — adkručana nazad",
+  "editor.linkAction.edit": "Redahavać spasylku"
 }

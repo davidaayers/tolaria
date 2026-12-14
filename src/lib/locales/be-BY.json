@@ -1450,5 +1450,6 @@
   "calendar.showIcons": "Паказваць значкі нататак",
   "command.view.showAsList": "Паказваць спіс нататак як спіс",
   "command.view.showAsKanban": "Паказваць спіс нататак як канбан",
-  "command.view.showAsCalendar": "Паказваць спіс нататак як каляндар"
+  "command.view.showAsCalendar": "Паказваць спіс нататак як каляндар",
+  "editor.linkAction.edit": "Рэдагаваць спасылку"
 }

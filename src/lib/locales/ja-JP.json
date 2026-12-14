@@ -1450,5 +1450,6 @@
   "calendar.showIcons": "ノートアイコンを表示",
   "command.view.showAsList": "ノートリストをリストとして表示",
   "command.view.showAsKanban": "ノートリストをカンバンとして表示",
-  "command.view.showAsCalendar": "ノートリストをカレンダーとして表示"
+  "command.view.showAsCalendar": "ノートリストをカレンダーとして表示",
+  "editor.linkAction.edit": "リンクを編集"
 }

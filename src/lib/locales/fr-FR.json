@@ -1450,5 +1450,6 @@
   "calendar.showIcons": "Afficher les icônes des notes",
   "command.view.showAsList": "Afficher la liste des notes sous forme de liste",
   "command.view.showAsKanban": "Afficher la liste des notes en mode Kanban",
-  "command.view.showAsCalendar": "Afficher la liste des notes sous forme de calendrier"
+  "command.view.showAsCalendar": "Afficher la liste des notes sous forme de calendrier",
+  "editor.linkAction.edit": "Modifier le lien"
 }
