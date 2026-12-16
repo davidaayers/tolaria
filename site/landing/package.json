@@ -28,6 +28,6 @@
     "@vitejs/plugin-react": "^6",
     "tailwindcss": "^4",
     "typescript": "~6.0.2",
-    "vite": "^8"
+    "vite": "^8.4.4"
   }
 }
