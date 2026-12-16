@@ -298,3 +298,5 @@ proposed → active → superseded
 | [0303](0303-kanban-columns-from-saved-views.md) | Kanban columns can be driven by saved Views (extends [0301](0301-note-collection-layouts.md) and [0302](0302-kanban-layout-owns-the-workspace.md)) | active |
 | [0304](0304-calendar-collection-layout.md) | Calendar collection layout, ported from upstream (extends [0301](0301-note-collection-layouts.md) and [0302](0302-kanban-layout-owns-the-workspace.md)) | active |
 | [0305](0305-vault-property-change-hooks.md) | Vault-defined hooks (`.tolaria/hooks.yml`) that run when a note property changes, gated by per-file trust | active |
+| [0335](0335-mcp-vault-lifecycle-allowed-roots-and-public-remotes.md) | MCP vault lifecycle is limited to user-allowed roots and public https/ssh remotes | active |
+| [0336](0336-mcp-websocket-bridges-require-a-per-launch-token.md) | The local MCP WebSocket bridges require a per-launch token | active |

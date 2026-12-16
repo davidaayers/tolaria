@@ -133,12 +133,29 @@ pub struct Settings {
     pub all_notes_show_images: Option<bool>,
     pub all_notes_show_unsupported: Option<bool>,
     pub multi_workspace_enabled: Option<bool>,
+    pub mcp_allowed_roots: Option<Vec<String>>,
 }
 
 fn normalize_optional_string(value: Option<String>) -> Option<String> {
     value
         .map(|candidate| candidate.trim().to_string())
         .filter(|candidate| !candidate.is_empty())
+}
+
+fn is_allowed_root_path(path: &str) -> bool {
+    path.starts_with('/') || path.starts_with('~') || std::path::Path::new(path).is_absolute()
+}
+
+/// Folders AI clients may attach or clone vaults into (read by the MCP server).
+fn normalize_mcp_allowed_roots(value: Option<Vec<String>>) -> Option<Vec<String>> {
+    let mut roots: Vec<String> = Vec::new();
+    for root in value.unwrap_or_default() {
+        let root = root.trim().to_string();
+        if is_allowed_root_path(&root) && !roots.contains(&root) {
+            roots.push(root);
+        }
+    }
+    (!roots.is_empty()).then_some(roots)
 }
 
 fn normalize_optional_positive_u32(value: Option<u32>) -> Option<u32> {
@@ -277,6 +294,7 @@ fn normalize_settings(settings: Settings) -> Settings {
         all_notes_show_images: settings.all_notes_show_images,
         all_notes_show_unsupported: settings.all_notes_show_unsupported,
         multi_workspace_enabled: settings.multi_workspace_enabled,
+        mcp_allowed_roots: normalize_mcp_allowed_roots(settings.mcp_allowed_roots),
     }
 }
 

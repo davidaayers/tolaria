@@ -43,6 +43,7 @@ import { areAutomaticUpdateChecksEnabled } from '../lib/automaticUpdateChecks'
 import { trackAllNotesVisibilityChanged } from '../lib/productAnalytics'
 import { AiProviderSettings } from './AiProviderSettings'
 import { AiAgentIcon } from './AiAgentIcon'
+import { McpAllowedRootsSettings } from './McpAllowedRootsSettings'
 import { GitSettingsSection } from './GitSettingsSection'
 import { PrivacySettingsSection } from './PrivacySettingsSection'
 import { SettingsBodyNav } from './SettingsBodyNav'
@@ -126,6 +127,7 @@ interface SettingsDraft {
   hideGitignoredFiles: boolean
   allNotesFileVisibility: AllNotesFileVisibility
   multiWorkspaceEnabled: boolean
+  mcpAllowedRoots: string[]
   crashReporting: boolean
   analytics: boolean
   explicitOrganization: boolean
@@ -191,6 +193,8 @@ interface SettingsBodyProps {
   setAllNotesFileVisibility: (value: AllNotesFileVisibility) => void
   multiWorkspaceEnabled: boolean
   setMultiWorkspaceEnabled: (value: boolean) => void
+  mcpAllowedRoots: string[]
+  setMcpAllowedRoots: (roots: string[]) => void
   vaults: VaultOption[]
   defaultWorkspacePath?: string | null
   onRemoveVault?: (path: string) => void
@@ -249,6 +253,7 @@ function createSettingsDraft(settings: Settings, explicitOrganizationEnabled: bo
     hideGitignoredFiles: shouldHideGitignoredFiles(settings),
     allNotesFileVisibility: resolveAllNotesFileVisibility(settings),
     multiWorkspaceEnabled: settings.multi_workspace_enabled === true,
+    mcpAllowedRoots: settings.mcp_allowed_roots ?? [],
     crashReporting: settings.crash_reporting_enabled ?? false,
     analytics: settings.analytics_enabled ?? false,
     explicitOrganization: explicitOrganizationEnabled,
@@ -305,6 +310,7 @@ function buildSettingsFromDraft(settings: Settings, draft: SettingsDraft): Setti
     ai_model_providers: draft.aiModelProviders.length > 0 ? draft.aiModelProviders : null,
     hide_gitignored_files: draft.hideGitignoredFiles,
     multi_workspace_enabled: draft.multiWorkspaceEnabled,
+    mcp_allowed_roots: draft.mcpAllowedRoots.length > 0 ? draft.mcpAllowedRoots : null,
   }
   return settingsWithAllNotesFileVisibility(nextSettings, draft.allNotesFileVisibility)
 }
@@ -644,6 +650,8 @@ function SettingsBodyFromDraft(options: SettingsBodyFromDraftProps) {
       setAllNotesFileVisibility={setAllNotesFileVisibility}
       multiWorkspaceEnabled={draft.multiWorkspaceEnabled}
       setMultiWorkspaceEnabled={(value) => updateDraft('multiWorkspaceEnabled', value)}
+      mcpAllowedRoots={draft.mcpAllowedRoots}
+      setMcpAllowedRoots={(roots) => updateDraft('mcpAllowedRoots', roots)}
       vaults={vaults}
       defaultWorkspacePath={defaultWorkspacePath}
       {...{
@@ -754,7 +762,7 @@ function SettingsContentSections(options: SettingsBodyProps) {
 }
 
 function SettingsAgentWorkflowSections(options: SettingsBodyProps) {
-  const { t, autoAdvanceInboxAfterOrganize, setAutoAdvanceInboxAfterOrganize, aiFeaturesEnabled, setAiFeaturesEnabled, aiAgentsStatus, defaultAiAgent, setDefaultAiAgent, defaultAiTarget, setDefaultAiTarget, aiModelProviders, setAiModelProviders, onCopyMcpConfig, explicitOrganization, setExplicitOrganization, crashReporting, setCrashReporting, analytics, setAnalytics } = options
+  const { t, autoAdvanceInboxAfterOrganize, setAutoAdvanceInboxAfterOrganize, aiFeaturesEnabled, setAiFeaturesEnabled, aiAgentsStatus, defaultAiAgent, setDefaultAiAgent, defaultAiTarget, setDefaultAiTarget, aiModelProviders, setAiModelProviders, onCopyMcpConfig, mcpAllowedRoots, setMcpAllowedRoots, platformCapabilities, explicitOrganization, setExplicitOrganization, crashReporting, setCrashReporting, analytics, setAnalytics } = options
   return (
     <>
       <SettingsSection id={SETTINGS_SECTION_IDS.ai}>
@@ -770,6 +778,9 @@ function SettingsAgentWorkflowSections(options: SettingsBodyProps) {
           aiModelProviders={aiModelProviders}
           setAiModelProviders={setAiModelProviders}
           onCopyMcpConfig={onCopyMcpConfig}
+          mcpAllowedRoots={mcpAllowedRoots}
+          setMcpAllowedRoots={setMcpAllowedRoots}
+          platformCapabilities={platformCapabilities}
         />
       </SettingsSection>
 
@@ -1054,6 +1065,8 @@ function AiAgentSettingsSection(
   | 'setAiModelProviders'
   | 'onCopyMcpConfig'
   | 'platformCapabilities'
+  | 'mcpAllowedRoots'
+  | 'setMcpAllowedRoots'
   >,
 ) {
   const {
@@ -1068,6 +1081,8 @@ function AiAgentSettingsSection(
     aiModelProviders,
     setAiModelProviders,
     onCopyMcpConfig,
+    mcpAllowedRoots,
+    setMcpAllowedRoots,
   } = functionOptions
   const selectedTarget = resolveAiTarget({
     default_ai_agent: defaultAiAgent,
@@ -1123,6 +1138,10 @@ function AiAgentSettingsSection(
           />
         </>
       ) : null}
+
+      {functionOptions.platformCapabilities?.mcp === false ? null : (
+        <McpAllowedRootsSettings t={t} roots={mcpAllowedRoots} onChange={setMcpAllowedRoots} />
+      )}
     </>
   )
 }

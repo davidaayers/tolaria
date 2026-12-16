@@ -75,6 +75,7 @@ const EMPTY_SETTINGS: Settings = {
   all_notes_show_images: null,
   all_notes_show_unsupported: null,
   multi_workspace_enabled: null,
+  mcp_allowed_roots: null,
 }
 
 function nullableBoolean(value: boolean | null | undefined): boolean | null {
@@ -116,7 +117,14 @@ function normalizeSettings(settings: Settings): Settings {
     all_notes_show_images: nullableBoolean(settings.all_notes_show_images),
     all_notes_show_unsupported: nullableBoolean(settings.all_notes_show_unsupported),
     multi_workspace_enabled: nullableBoolean(settings.multi_workspace_enabled),
+    mcp_allowed_roots: nonEmptyArrayOrNull(normalizeAllowedRoots(settings.mcp_allowed_roots)),
   }
+}
+
+function normalizeAllowedRoots(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  const roots = value.map(trimmedString).filter(Boolean)
+  return [...new Set(roots)]
 }
 
 function normalizeGitProvider(value: unknown): Settings['git_provider'] {

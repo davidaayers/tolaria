@@ -666,7 +666,8 @@ flowchart LR
 
 | Function | Purpose |
 |----------|---------|
-| `spawn_ws_bridge(vault_path)` | Spawns `ws-bridge.js` as child process with `VAULT_PATH`/`VAULT_PATHS` env |
+| `spawn_ws_bridge(vault_path)` | Spawns `ws-bridge.js` as child process with `VAULT_PATH`/`VAULT_PATHS` and the per-launch `TOLARIA_BRIDGE_TOKEN` env |
+| `get_mcp_bridge_token` | Return the per-launch token the window sends to the local MCP WebSocket bridges |
 | `sync_mcp_bridge_vault(vault_path?)` | Starts, restarts, or stops the desktop WebSocket bridge as the selected vault changes |
 | `extract_mcp_server_to_stable_dir(app_version)` | On Linux AppImage launches, copies bundled MCP files to `~/.local/share/tolaria/mcp-server/` with version-gated replacement so external clients can keep a stable `index.js` path |
 | `register_mcp(vault_path)` | Resolves an MCP runtime (Node.js 18+ preferred, Bun 1+ fallback), resolves the packaged or stable extracted `mcp-server/`, and writes Tolaria's vault-neutral entry to Claude Code, Antigravity CLI, Cursor, OpenCode, and generic MCP configs on user request |
@@ -1081,7 +1082,7 @@ The vault backend (`src-tauri/src/vault/`) is split into focused submodules:
 | `read_text_from_clipboard` | Read current desktop clipboard text for command-driven plain-text paste; macOS forces the matching UTF-8 `pbpaste` locale |
 | `sync_mcp_bridge_vault` | Sync the desktop WebSocket bridge process to the selected vault, or stop it when no vault is selected |
 
-The desktop MCP WebSocket bridge is intentionally local-only. `mcp-server/ws-bridge.js` binds both bridge ports to loopback, rejects non-loopback clients, accepts browser/Tauri origins only on the UI bridge, and rejects browser-origin requests on the tool bridge so remote pages cannot drive vault tools directly.
+The desktop MCP WebSocket bridge is intentionally local-only. `mcp-server/ws-bridge.js` binds both bridge ports to loopback, rejects non-loopback clients, accepts browser/Tauri origins only on the UI bridge, and rejects browser-origin requests on the tool bridge so remote pages cannot drive vault tools directly. Both bridges also require a per-launch token that Tolaria creates when it starts the bridge (ADR-0336): the app passes it to the bridge process and the window reads it with `get_mcp_bridge_token`, so other local processes and web pages cannot drive vault tools. MCP `attach_vault` and `clone_vault` additionally require the real destination path to be inside a folder listed in the `mcp_allowed_roots` app setting (Settings → AI), with public https/ssh remotes only (ADR-0335); an empty list allows only the Documents folder, and MCP has no operation to change the list.
 
 ### Settings & Config
 
