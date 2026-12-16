@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react'
-import { CalendarBlank, Kanban, ListBullets, type Icon } from '@phosphor-icons/react'
+import { CalendarBlank, Kanban, Rows, type Icon } from '@phosphor-icons/react'
 import { CalendarLayout, CalendarMissingProperty } from '../components/note-list/calendar/CalendarLayout'
 import type { DayKey } from '../components/note-list/calendar/calendarDates'
 import { type DateWrite, isTimestampProperty } from '../components/note-list/calendar/calendarModel'
@@ -98,7 +98,7 @@ const registrations: CollectionLayoutRegistration[] = [
   {
     type: COLLECTION_PRESENTATION_LIST,
     labelKey: 'layout.list',
-    icon: ListBullets,
+    icon: Rows,
     controls: [],
     requiredProperties: () => [],
     render: ({ listContent }) => listContent,
