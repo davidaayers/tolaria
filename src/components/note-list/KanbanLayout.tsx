@@ -149,13 +149,12 @@ function ViewColumnsBoard(props: KanbanLayoutProps & { pool: VaultEntry[] }) {
   )
 }
 
-/** The notes a board draws its cards from: View-driven columns see every live note, narrowed by the note list search. */
+/** The notes a board draws its cards from: View-driven columns see every note, narrowed by the note list search. Each column's View decides on archived notes (it hides them unless it filters on `archived`). */
 function useBoardPool(props: KanbanLayoutProps, viewDriven: boolean): VaultEntry[] {
   const { entries, allEntries, searchEntries } = props
   return useMemo(() => {
     if (!viewDriven) return entries
-    const live = allEntries.filter((entry) => !entry.archived)
-    return searchEntries ? searchEntries(live) : live
+    return searchEntries ? searchEntries(allEntries) : allEntries
   }, [allEntries, entries, searchEntries, viewDriven])
 }
 

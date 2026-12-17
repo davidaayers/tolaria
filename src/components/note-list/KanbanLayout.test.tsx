@@ -218,6 +218,15 @@ describe('KanbanLayout', () => {
       expect(screen.getByRole('region', { name: 'gone (View not found), 0 notes' })).toBeInTheDocument()
     })
 
+    it('lets a column View that asks for archived notes show them, and hides them from the other columns', () => {
+      const archivedDone = { ...staged('f', 'done'), archived: true }
+      const doneView = savedView('done.yml', 'Done', 'done', { filters: { all: [{ field: 'Stage', op: 'equals', value: 'done' }, { field: 'archived', op: 'equals', value: true }] } })
+      const all = [...cards, archivedDone]
+      renderViewBoard({ entries: all, allEntries: all, views: [views[0], doneView] })
+      expect(screen.getByRole('region', { name: 'Done, 1 note' })).toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'To do, 3 notes' })).toBeInTheDocument()
+    })
+
     it('shows a note in every column whose View it matches', () => {
       const both = [savedView('todo.yml', 'To do', 'todo'), savedView('any.yml', 'Everything', 'todo')]
       renderViewBoard({ entries: [cards[0]], allEntries: [cards[0]], views: both, columns: [col('todo.yml'), col('any.yml')] })
